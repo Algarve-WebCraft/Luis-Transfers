@@ -1,19 +1,19 @@
 ---
-import { ClientRouter, fade } from "astro:transitions";
+import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
 import Head from "../components/base/Head.astro";
 import Header from "../components/base/Header.astro";
 import Footer from "../components/base/Footer.astro";
 
 const locale = Astro.currentLocale;
-const { bodyClass, pageTitle, pageDescription } = Astro.props;
+const { bodyClass, pageTitle, pageDescription, noIndex } = Astro.props;
 ---
 
 <!doctype html>
 <html lang={locale}>
   <head>
     <ClientRouter />
-    <Head pageTitle={pageTitle} pageDescription={pageDescription} />
+    <Head pageTitle={pageTitle} pageDescription={pageDescription} noIndex={noIndex} />
   </head>
 
   <body class={bodyClass}>

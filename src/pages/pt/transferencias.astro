@@ -2,10 +2,20 @@
 import BaseLayout from "@layouts/BaseLayout.astro";
 import RoutesCards from "@components/other/RoutesCards.astro";
 import TransferForm from "@components/other/TransferForm.astro";
+import { lisbonRoutes, sevilleRoutes } from "@data/fixedRoutes";
+
+const lowestPrice = (routes) => Math.min(...routes.map((route) => Number(route.price.replace("€", ""))));
+
+const longDistancePrices = [
+  { label: "Aeroporto de Lisboa (LIS)", price: `A partir de €${lowestPrice(lisbonRoutes)}` },
+  { label: "Aeroporto de Sevilha (SVQ)", price: `A partir de €${lowestPrice(sevilleRoutes)}` },
+  { label: "Recolha no aeroporto", price: "+ €10,00" },
+  { label: "Entre as 22h00 e as 06h00", price: "+ €20,00" },
+];
 
 const pageTitle = "Transferências | Luis Ferreira Transferências e Serviços";
 const pageDescription =
-  "Reserve transfers privativos por toda a Península Ibérica, incluindo embarques no Aeroporto de Faro e viagens para Lisboa e Sevilha. Um serviço direto e confiável.";
+  "Reserve transfers privativos por toda a Península Ibérica, incluindo embarques no Aeroporto de Faro e viagens para Lisboa e Sevilha. Um serviço direto e fiável.";
 ---
 
 <BaseLayout pageTitle={pageTitle} pageDescription={pageDescription} bodyClass="secondary-page">
@@ -40,7 +50,7 @@ const pageDescription =
               />
             </svg>
 
-            <span>Meet & Greet no Aeroporto</span>
+            <span>Recolha nas Chegadas</span>
           </span>
 
           <span>
@@ -76,37 +86,37 @@ const pageDescription =
             Solicite o Seu Transfer
           </h2>
 
-          <TransferForm layout="compact" />
+          <TransferForm />
           <p id="status" aria-live="polite"></p>
         </div>
 
         <div class="transfer-side-container">
           <div class="side-container-block">
             <span class="cmp-topper-heading">ESTACIONAMENTO</span>
-            <h2 class="cmp-small-heading">Terminal Aeroporto Faro</h2>
+            <h2 class="cmp-small-heading">Terminal do Aeroporto de Faro</h2>
             <p class="cmp-body-mini-text">
-              Acesso exclusivo à área VIP de chegadas do terminal, garantindo uma recolha de passageiros mais cómoda,
-              direta e personalizada.
+              Inclui a taxa de estacionamento no aeroporto, para que o motorista possa esperar por si logo à saída das
+              chegadas e ajudar com as malas.
             </p>
             <span>+ €7,00</span>
           </div>
 
           <div class="side-container-block">
-            <span class="cmp-topper-heading">PERÍODO NOTURNO</span>
+            <span class="cmp-topper-heading">PERÍODO NOTURNO • ALGARVE E FARO</span>
             <h2 class="cmp-small-heading">Horário 22h00 — 06h00</h2>
             <p class="cmp-body-mini-text">
-              Pontualidade garantida e assistência noturna exclusiva, com total disponibilidade e acompanhamento
-              personalizado para viagens a qualquer hora do dia ou da noite.
+              Aplica-se a viagens com início entre as 22h00 e as&nbsp;06h00. Entre a meia-noite e as 04h00 aplica-se, em
+              vez desta, a taxa de madrugada.
             </p>
             <span>+ €10,00</span>
           </div>
 
           <div class="side-container-block">
-            <span class="cmp-topper-heading">MADRUGADA</span>
+            <span class="cmp-topper-heading">MADRUGADA • ALGARVE E FARO</span>
             <h2 class="cmp-small-heading">Horário 00h00 — 04h00</h2>
             <p class="cmp-body-mini-text">
-              Disponibilidade dedicada 24 horas por dia, com acompanhamento personalizado e assistência em chegadas
-              tardias, garantindo uma viagem tranquila a qualquer hora.
+              Para viagens com início entre a meia-noite e as 04h00. Substitui a taxa noturna, por isso o acréscimo
+              total é de €15.
             </p>
             <span>+ €15,00</span>
           </div>
@@ -115,10 +125,17 @@ const pageDescription =
             <span class="cmp-topper-heading">LONGA DISTÂNCIA</span>
             <h2 class="cmp-small-heading">Lisboa / Sevilha</h2>
             <p class="cmp-body-mini-text">
-              Viagens de longa distância para os aeroportos de Lisboa e Sevilha, com portagens incluídas e máximo
-              conforto durante todo o percurso.
+              Preços fixos de e para os dois aeroportos, para até 4 passageiros com bagagem limitada, portagens
+              incluídas.
             </p>
-            <span>A partir de €220</span>
+            <dl class="side-container-prices">
+              {longDistancePrices.map((item) => (
+                <div>
+                  <dt>{item.label}</dt>
+                  <dd>{item.price}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
       </div>
@@ -131,7 +148,7 @@ const pageDescription =
         <div class="popular-routes__text">
           <span class="cmp-topper-heading">Rotas fixas a preços acessíveis</span>
           <h2 id="popular-routes-section" class="cmp-main-heading">
-            13 rotas fixas populares para Aeroporto de Faro
+            19 rotas fixas populares para o Aeroporto de Faro
           </h2>
         </div>
 
@@ -284,7 +301,7 @@ const pageDescription =
     justify-content: space-between;
     gap: 3rem;
 
-    @media (width > 62.5rem) {
+    @media (width > 75rem) {
       flex-direction: row;
       margin-bottom: 2rem;
     }
@@ -297,15 +314,10 @@ const pageDescription =
       border-radius: 8px;
       box-shadow: var(--box-shadow-10);
 
-      @media (width > 62.5rem) {
+      @media (width > 75rem) {
         max-width: 62%;
         margin-top: unset;
         padding: 3rem;
-      }
-
-      a,
-      button {
-        max-width: 35ch;
       }
     }
 
@@ -323,7 +335,7 @@ const pageDescription =
         grid-template-columns: 1fr 1fr;
       }
 
-      @media (width > 62.5rem) {
+      @media (width > 75rem) {
         display: flex;
         flex-direction: column;
       }
@@ -337,7 +349,11 @@ const pageDescription =
         box-shadow: var(--box-shadow-10);
         transition: transform 0.3s ease-out;
 
-        span:last-of-type {
+        @media (47.5rem < width <= 75rem) {
+          align-self: stretch;
+        }
+
+        > span:not(.cmp-topper-heading) {
           display: inline-block;
           font-size: var(--fs-22);
           font-family: var(--ff-news);
@@ -368,6 +384,33 @@ const pageDescription =
           transform: translateY(-0.2rem);
         }
       }
+    }
+  }
+
+  .side-container-prices {
+    margin-top: 1.25rem;
+
+    div {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      padding-block: 0.6rem;
+      border-top: 1px solid #ffffff1f;
+    }
+
+    dt {
+      font-size: var(--fs-13);
+      color: var(--clr-white-10);
+      opacity: 0.8;
+    }
+
+    dd {
+      font-family: var(--ff-news);
+      font-size: var(--fs-18);
+      font-weight: var(--fw-semibold);
+      color: var(--clr-beige-10);
+      white-space: nowrap;
     }
   }
 

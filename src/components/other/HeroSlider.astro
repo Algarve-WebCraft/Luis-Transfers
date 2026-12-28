@@ -4,10 +4,14 @@ import "swiper/css";
 import "swiper/css/navigation";
 
 import heroOne from "@assets/images/car-two.webp";
-import heroTwo from "@assets/images/car-one.webp";
-import heroThree from "@assets/images/car-five.webp";
+import heroTwo from "@assets/images/car-four.webp";
+import heroThree from "@assets/images/car-one.webp";
 import heroFour from "@assets/images/car-three.webp";
-import heroFive from "@assets/images/car-four.webp";
+import heroFive from "@assets/images/car-eight.jpg";
+import heroSix from "@assets/images/car-five.webp";
+import heroSeven from "@assets/images/car-nine.jpg";
+import heroEight from "@assets/images/car-six.jpg";
+import heroNine from "@assets/images/car-seven.jpg";
 
 const isPortuguese = Astro.currentLocale === "pt";
 
@@ -20,11 +24,11 @@ const slides = [
   },
   {
     src: heroTwo,
-    alt: isPortuguese ? "Vista frontal do carro executivo branco" : "Front view of the white executive car",
+    alt: isPortuguese ? "Carro executivo branco pronto para o transfer" : "White executive car ready for the transfer",
   },
   {
     src: heroThree,
-    alt: isPortuguese ? "Carro executivo branco pronto para o transfer" : "White executive car ready for the transfer",
+    alt: isPortuguese ? "Vista lateral do carro executivo branco" : "Side view of the white executive car",
   },
   {
     src: heroFour,
@@ -32,9 +36,29 @@ const slides = [
   },
   {
     src: heroFive,
+    alt: isPortuguese ? "Vista frontal do carro executivo branco" : "Front view of the white executive car",
+  },
+  {
+    src: heroSix,
     alt: isPortuguese
       ? "Bancos traseiros em pele com água engarrafada e ecrã traseiro"
       : "Leather rear seats with bottled water and a rear screen",
+  },
+  {
+    src: heroSeven,
+    alt: isPortuguese
+      ? "Carro executivo branco visto de frente em ângulo"
+      : "White executive car seen from the front at an angle",
+  },
+  {
+    src: heroEight,
+    alt: isPortuguese
+      ? "Perfil do carro executivo branco junto a árvores"
+      : "Profile of the white executive car beside trees",
+  },
+  {
+    src: heroNine,
+    alt: isPortuguese ? "Carrinha Volkswagen Caddy cinzenta estacionada" : "Grey Volkswagen Caddy van parked",
   },
 ];
 ---
@@ -58,6 +82,8 @@ const slides = [
             src={slide.src}
             alt={slide.alt}
             format="webp"
+            layout="constrained"
+            width={1200}
             quality={100}
             loading={index === 0 ? "eager" : "lazy"}
             fetchpriority={index === 0 ? "high" : "auto"}
@@ -76,7 +102,7 @@ const slides = [
       </span>
       <p class="cmp-body-mini-text">
         {Astro.currentLocale === "pt"
-          ? "Ar condicionado • Até 4 passageiros • Wi-Fi a bordo • Assentos em pele"
+          ? "Ar condicionado • Até 4 passageiros • Wi-Fi a bordo • Bancos em pele"
           : "Air conditioning • Up to 4 passengers • Onboard Wi-Fi • Leather seats"}
       </p>
     </div>

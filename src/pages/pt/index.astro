@@ -2,13 +2,12 @@
 import { Image } from "astro:assets";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import rentalPhoto from "@assets/images/apart-two.webp";
-import RoutesCards from "@components/other/RoutesCards.astro";
 import TransferForm from "@components/other/TransferForm.astro";
 import HeroSlider from "@components/other/HeroSlider.astro";
 
 const pageTitle = "Início | Luis Ferreira Transferências e Serviços";
 const pageDescription =
-  "Transferes privados em todo o Algarve, serviços profissionais de limpeza de imóveis e alojamento de férias. Atendimento direto e personalizado com Luis Ferreira.";
+  "Transfers privados em todo o Algarve, serviços profissionais de limpeza de imóveis e alojamento de férias. Atendimento direto e personalizado com Luis Ferreira.";
 ---
 
 <BaseLayout pageTitle={pageTitle} pageDescription={pageDescription} bodyClass="home">
@@ -58,7 +57,7 @@ const pageDescription =
           Reserve Já o Seu Transfer
         </h2>
 
-        <TransferForm layout="full" />
+        <TransferForm />
 
         <div class="hero-bottom-container">
           <span>
@@ -79,7 +78,7 @@ const pageDescription =
               />
             </svg>
 
-            <span>Meet & Greet no Aeroporto</span>
+            <span>Recolha nas Chegadas</span>
           </span>
 
           <span>
@@ -133,9 +132,9 @@ const pageDescription =
         <div>
           <h3 class="cmp-small-heading">Trajetos Noturnos</h3>
           <p class="cmp-body-mini-text">
-            22:00 às 06:00: + €10
+            22h00 às 06h00: + €10
             <br />
-            00:00 às 04:00: + €15
+            00h00 às 04h00: + €15 em vez de €10
           </p>
         </div>
       </div>
@@ -148,8 +147,9 @@ const pageDescription =
         <div>
           <h3 class="cmp-small-heading">Viagens a Lisboa e Sevilha</h3>
           <p class="cmp-body-mini-text">
-            Disponibilidade dedicada 24h e<br />
-            acompanhamento de chegadas tardias.
+            A partir de €165 • Recolha no aeroporto: + €10
+            <br />
+            22h00 às 06h00: + €20
           </p>
         </div>
       </div>
@@ -169,28 +169,6 @@ const pageDescription =
     </div>
   </section>
 
-  <section class="cmp-main-section" aria-labelledby="popular-routes-section">
-    <div class="wrapper" data-animate="fade-in">
-      <div class="popular-routes-container">
-        <div class="popular-routes__text">
-          <span class="cmp-topper-heading">TRAJETOS FREQUENTES • PREÇOS TRANSPARENTES</span>
-          <h2 id="popular-routes-section" class="cmp-main-heading">
-            Tarifas Fixas Populares —<br />
-            Aeroporto de Faro
-          </h2>
-        </div>
-
-        <p class="cmp-body-text">
-          Consulte as rotas disponíveis de e para o Aeroporto de Faro, com preços fixos para cada percurso. Escolha a
-          opção pretendida e antecipadamente para o formulário de reserva, onde poderá indicar o local exato de
-          levantamento e os detalhes da sua viagem.
-        </p>
-      </div>
-
-      <RoutesCards gridContainerWidth="15rem" />
-    </div>
-  </section>
-
   <section class="cmp-main-section" aria-labelledby="excellence-section">
     <div class="wrapper" data-animate="fade-in">
       <div class="excellence-container">
@@ -206,8 +184,8 @@ const pageDescription =
           <br />
           <p class="cmp-body-text">
             Ao contrário de plataformas genéricas ou transfers massificados, cada serviço é pessoalmente preparado e
-            conduzido. Sem paragens intercalares, sem esperas desnecessárias, assegurando uma viagem tranquila desde a
-            primeira saudação no terminal.
+            conduzido. Sem paragens intercalares, sem esperas desnecessárias, assegurando uma viagem tranquila desde o
+            momento em que sai do terminal.
           </p>
         </div>
 
@@ -235,10 +213,9 @@ const pageDescription =
             </svg>
 
             <div>
-              <h3>Acolhimento no Desembarque</h3>
+              <h3>À Sua Espera nas Chegadas</h3>
               <p class="cmp-body-mini-text">
-                Receção calorosa e personalizada no hall de chegadas de Faro com identificador claro e ajuda imediata
-                com as malas.
+                O seu motorista aguarda logo à saída das chegadas do Aeroporto de Faro e ajuda de imediato com as malas.
               </p>
             </div>
           </div>
@@ -299,9 +276,9 @@ const pageDescription =
         </h2>
 
         <p class="cmp-body-text">
-          Higienização meticulosa, troca de atoalhados e preparação de quartos para habitações de férias e residências
-          no Algarve. Serviço flexível e personalizado, adaptado às necessidades de cada propriedade, sem contratos de
-          fidelização e com agendamento ajustado à sua disponibilidade.
+          Higienização meticulosa, troca de atoalhados e preparação de quartos para casas de férias e imóveis
+          residenciais entre Lagos e Burgau. Serviço flexível e personalizado, adaptado às necessidades de cada
+          propriedade, sem contratos de fidelização e com agendamento ajustado à sua disponibilidade.
         </p>
       </div>
 
@@ -462,11 +439,11 @@ const pageDescription =
             <span class="cmp-topper-heading">• ESTADIA RECOMENDADA</span>
 
             <h2 id="rental-section" class="cmp-main-heading">
-              Alojamento de Férias em Carvoeiro
+              Alojamento de Férias na Luz
             </h2>
 
             <p class="cmp-body-text">
-              Apartamento luminoso e acolhedor a poucos passos do centro da vila e das praias do Carvoeiro. Decoração
+              Apartamento luminoso e acolhedor a poucos passos do centro da Luz e da Praia da Luz. Decoração
               contemporânea mediterrânica, varanda ampla com vista mar, sala espaçosa e cozinha totalmente equipada para
               estadias de descanso inesquecíveis.
             </p>
@@ -491,7 +468,7 @@ const pageDescription =
                 />
               </svg>
 
-              <span>Wi-Fi & Televisor de 55 polegadas</span>
+              <span>Wi-Fi & Televisor de 50 polegadas</span>
             </div>
 
             <div>
@@ -513,7 +490,7 @@ const pageDescription =
                 />
               </svg>
 
-              <span>Muito perto da Praia de Carvoeiro</span>
+              <span>Muito perto da Praia da Luz</span>
             </div>
           </div>
 
@@ -748,27 +725,6 @@ const pageDescription =
         min-width: 1rem;
         width: 1rem;
         margin-left: 1rem;
-      }
-    }
-  }
-
-  .popular-routes-container {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 0.75rem;
-    margin-bottom: 2rem;
-
-    @media (width > 47.5rem) {
-      flex-direction: row;
-      margin-bottom: 5rem;
-      gap: 4rem;
-    }
-
-    p {
-      @media (width > 47.5rem) {
-        max-width: 40%;
-        align-self: end;
       }
     }
   }

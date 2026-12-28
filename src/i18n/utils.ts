@@ -9,3 +9,12 @@ export function getLocalizedPath(locale: Locale, page: Page) {
 
   return slug ? `/pt/${slug}/` : "/pt/";
 }
+
+export function getCurrentPage(locale: Locale, pathname: string) {
+  const currentPath = decodeURI(pathname).replace(/\/+$/, "") || "/";
+
+  return (Object.keys(routes[locale]) as Page[]).find((page) => {
+    const path = getLocalizedPath(locale, page);
+    return (path.replace(/\/+$/, "") || "/") === currentPath;
+  });
+}

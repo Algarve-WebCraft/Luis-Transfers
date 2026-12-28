@@ -1,6 +1,5 @@
 ---
 import { getLocalizedPath } from "@i18n/utils";
-import { routes, Page } from "@i18n/routes";
 
 const locale = Astro.currentLocale === "pt" ? "pt" : "en";
 const currentYear = new Date().getFullYear();
@@ -105,20 +104,6 @@ const currentYear = new Date().getFullYear();
               {Astro.currentLocale === "pt" ? "WhatsApp Disponível 24/7" : "WhatsApp Available 24/7"}
             </a>
           </span>
-
-          <!-- <span>
-            <a href="https://algarvewebcraft.com" target="_blank" rel="noopener noreferrer">
-              <img
-                src="/public/assets/logos/dev-logo.webp"
-                alt={
-                  Astro.currentLocale === "pt"
-                    ? "O link para o programador do site, Algarve WebCraft"
-                    : "The link to the developer of the website, Algarve WebCraft"
-                }
-                class="dev-logo"
-              />
-            </a>
-          </span> -->
         </div>
 
         <div class="footer-bottom-container">
@@ -130,11 +115,11 @@ const currentYear = new Date().getFullYear();
           </span>
 
           <div class="footer-bottom__links">
-            <a href={locale === "pt" ? "/pt/privacidade" : "/privacy"}>
+            <a href={getLocalizedPath(locale, "privacy")}>
               {locale === "pt" ? "Política de Privacidade" : "Privacy Policy"}
             </a>
 
-            <a href={locale === "pt" ? "/pt/termos" : "/terms"}>
+            <a href={getLocalizedPath(locale, "terms")}>
               {locale === "pt" ? "Termos & Condições" : "Terms & Conditions"}
             </a>
 
@@ -142,6 +127,11 @@ const currentYear = new Date().getFullYear();
               {locale === "pt" ? "Livro de Reclamações" : "Complaints Book"}
             </a>
           </div>
+
+          <a href="https://algarvewebcraft.com" rel="nofollow" class="footer__credit">
+            {locale === "pt" ? "Website criado por" : "Website created by"}{" "}
+            <img src="/assets/logos/algarve-webcraft-logo.webp" width="22" height="22" alt="Algarve WebCraft" />
+          </a>
         </div>
       </div>
     </div>
@@ -275,15 +265,6 @@ const currentYear = new Date().getFullYear();
         margin-right: 0.75rem;
         top: 0.25rem;
       }
-
-      .dev-logo {
-        max-width: 2rem;
-        margin-inline: auto;
-
-        @media (width > 62.5rem) {
-          margin-inline: unset;
-        }
-      }
     }
 
     .footer-bottom-container {
@@ -341,6 +322,25 @@ const currentYear = new Date().getFullYear();
           @media (width > 62.5rem) {
             display: unset;
           }
+        }
+      }
+
+      a.footer__credit {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        order: 2;
+        margin: 0;
+        color: var(--clr-black-40);
+        transition: color 0.2s ease;
+
+        @media (width > 62.5rem) {
+          order: unset;
+        }
+
+        &:hover {
+          color: var(--clr-black-10);
         }
       }
     }

@@ -57,6 +57,8 @@ import intlTelInput from "intl-tel-input";
 let pickupPlace = null;
 let dropoffPlace = null;
 let selectedFixedRoute = null;
+let latestRouteRequest = 0;
+let isRouteLookupPending = false;
 
 const PRICING = {
   PRICE_PER_KM: 0.72,
@@ -66,6 +68,9 @@ const PRICING = {
   NIGHT_SURCHARGE_22_00: 10,
   NIGHT_SURCHARGE_00_04: 15,
   NIGHT_SURCHARGE_04_06: 10,
+
+  LONG_DISTANCE_NIGHT_SURCHARGE: 20,
+  LONG_DISTANCE_AIRPORT_PICKUP_SURCHARGE: 10,
 
   FARO_AIRPORT_PLACE_ID: "ChIJm5mnTbBSBQ0RRztnYx5VRCE",
   FARO_AIRPORT_LOCATION: { lat: 37.0144, lng: -7.9659 },
@@ -77,6 +82,38 @@ const FLIGHT_FIELDS = [
   { id: "arrive-time", en: "Flight arrival time", pt: "Hora de chegada do voo" },
   { id: "flight-number", en: "Flight number", pt: "Número do voo" },
 ];
+
+const MESSAGES = {
+  chooseAddress: {
+    en: "Choose your address from the list that appears under the box.",
+    pt: "Escolha a sua morada na lista que aparece por baixo do campo.",
+  },
+  sameLocations: {
+    en: "The pick-up and drop-off can't be the same place.",
+    pt: "A recolha e o destino não podem ser o mesmo local.",
+  },
+  routeLoading: {
+    en: "Loading this route, please wait a moment.",
+    pt: "A carregar este percurso, aguarde um momento.",
+  },
+  routeFailed: {
+    en: "We couldn't load this route. Please try again, or message us on WhatsApp.",
+    pt: "Não foi possível carregar este percurso. Tente novamente ou envie-nos uma mensagem pelo WhatsApp.",
+  },
+  calculating: { en: "Calculating...", pt: "A calcular..." },
+  estimatedPrice: { en: "Estimated Fare:", pt: "Preço estimado:" },
+  fixedPrice: { en: "Fixed Price:", pt: "Preço fixo:" },
+  includes: { en: "Includes", pt: "Inclui" },
+  faroParking: { en: "Faro Airport parking", pt: "estacionamento no Aeroporto de Faro" },
+  airportPickup: { en: "airport pick-up", pt: "recolha no aeroporto" },
+  night: { en: "night-time", pt: "período noturno" },
+};
+
+function getMessage(key) {
+  const isPortuguese = document.querySelector("#booking-form")?.dataset.locale === "pt";
+
+  return MESSAGES[key][isPortuguese ? "pt" : "en"];
+}
 
 function getDistanceKm(from, to) {
   const toRadians = (degrees) => (degrees * Math.PI) / 180;
@@ -137,6 +174,12 @@ function calculateTimeSurcharge(pickupTime) {
   return 0;
 }
 
+function calculateLongDistanceTimeSurcharge(pickupTime) {
+  const [hours] = pickupTime.split(":").map(Number);
+
+  return hours >= 22 || hours < 6 ? PRICING.LONG_DISTANCE_NIGHT_SURCHARGE : 0;
+}
+
 function calculatePrice(distanceKm, pickupPlace, pickupTime) {
   let price = distanceKm * PRICING.PRICE_PER_KM;
 
@@ -156,37 +199,76 @@ function calculatePrice(distanceKm, pickupPlace, pickupTime) {
   return Math.round(price);
 }
 
+function getFixedRouteSurcharges(pickupTime) {
+  const isLongDistance = selectedFixedRoute.airport !== "faro";
+  const surcharges = [];
+
+  if (isFaroAirport(pickupPlace)) {
+    surcharges.push({ key: "faroParking", amount: PRICING.FARO_AIRPORT_SURCHARGE });
+  } else if (isLongDistance && isAirportPickup()) {
+    surcharges.push({ key: "airportPickup", amount: PRICING.LONG_DISTANCE_AIRPORT_PICKUP_SURCHARGE });
+  }
+
+  if (pickupTime) {
+    const nightSurcharge = isLongDistance
+      ? calculateLongDistanceTimeSurcharge(pickupTime)
+      : calculateTimeSurcharge(pickupTime);
+
+    if (nightSurcharge) {
+      surcharges.push({ key: "night", amount: nightSurcharge });
+    }
+  }
+
+  return surcharges;
+}
+
 function calculateSelectedFixedRoutePrice(pickupTime) {
   if (!selectedFixedRoute) return 0;
 
-  let price = selectedFixedRoute.price;
+  const surcharges = getFixedRouteSurcharges(pickupTime);
 
-  if (pickupTime) {
-    price += calculateTimeSurcharge(pickupTime);
+  return Math.round(surcharges.reduce((total, surcharge) => total + surcharge.amount, selectedFixedRoute.price));
+}
+
+function updatePriceDetails() {
+  const priceLabel = document.querySelector("#price-label");
+  const priceNote = document.querySelector("#price-note");
+
+  if (!priceLabel || !priceNote) return;
+
+  const pickupTime = document.querySelector('input[type="time"]')?.value;
+  const surcharges = selectedFixedRoute ? getFixedRouteSurcharges(pickupTime) : [];
+
+  priceLabel.textContent = getMessage(selectedFixedRoute ? "fixedPrice" : "estimatedPrice");
+  priceNote.textContent = surcharges.length
+    ? `${getMessage("includes")} ${surcharges.map((surcharge) => `${getMessage(surcharge.key)} +\u00a0€${surcharge.amount}`).join(", ")}`
+    : "";
+  priceNote.hidden = !surcharges.length;
+}
+
+function showFixedRoutePrice() {
+  const priceOutput = document.querySelector("#price");
+  const pickupTime = document.querySelector('input[type="time"]')?.value;
+
+  if (priceOutput) {
+    priceOutput.textContent = ` €${calculateSelectedFixedRoutePrice(pickupTime)}`;
   }
 
-  if (isFaroAirport(pickupPlace)) {
-    price += PRICING.FARO_AIRPORT_SURCHARGE;
-  }
-
-  return Math.round(price);
+  updatePriceDetails();
 }
 
 async function calculateBookingPrice() {
-  if (!pickupPlace || !dropoffPlace) return;
-
-  const priceOutput = document.querySelector("#price");
-
   if (selectedFixedRoute) {
-    const timeInput = document.querySelector('input[type="time"]');
-    const pickupTime = timeInput?.value;
-
-    priceOutput.textContent = ` €${calculateSelectedFixedRoutePrice(pickupTime)}`;
+    showFixedRoutePrice();
 
     return;
   }
 
-  priceOutput.textContent = "Calculating...";
+  if (!pickupPlace || !dropoffPlace) return;
+
+  const priceOutput = document.querySelector("#price");
+
+  priceOutput.textContent = getMessage("calculating");
 
   try {
     const distanceKm = await getDrivingDistanceKm(pickupPlace, dropoffPlace);
@@ -202,34 +284,45 @@ async function calculateBookingPrice() {
   }
 }
 
-function getSelectedFixedRoute(routeNameOverride) {
-  const routeName = routeNameOverride ?? new URLSearchParams(window.location.search).get("route");
+function getFixedRouteFromButton(button) {
+  const routeList = button?.closest(".popular-routes");
+  const fixedPrice = Number(button?.dataset.fixedPrice);
 
-  if (!routeName) return;
-
-  const routeCard = [...document.querySelectorAll(".routes-card")].find((card) => card.dataset.routeName === routeName);
-
-  if (!routeCard) return;
-
-  const placeId = routeCard.dataset.placeId;
-  const fixedPrice = Number(routeCard.dataset.fixedPrice);
-
-  if (!placeId || !Number.isFinite(fixedPrice) || fixedPrice <= 0) {
+  if (!routeList || !button.dataset.placeId || !Number.isFinite(fixedPrice) || fixedPrice <= 0) {
     return;
   }
 
   return {
-    name: routeName,
-    placeId,
+    name: button.dataset.routeName,
+    placeId: button.dataset.placeId,
     price: fixedPrice,
+    airport: routeList.dataset.airport,
+    airportName: routeList.dataset.airportName,
+    airportPlaceId: routeList.dataset.airportPlaceId,
   };
 }
 
-function updateFixedRouteSelectionUI() {
-  const selectedRouteName = selectedFixedRoute?.name ?? null;
+// The route cards link here with ?route=<name>, and they are all Faro Airport routes.
+function getRouteButtonFromUrl() {
+  const routeName = new URLSearchParams(window.location.search).get("route");
 
+  if (!routeName) return;
+
+  return [...document.querySelectorAll('.popular-routes[data-airport="faro"] .popular-route-button')].find(
+    (button) => button.dataset.routeName === routeName,
+  );
+}
+
+function isAirportPickup() {
+  return isFaroAirport(pickupPlace) || (Boolean(pickupPlace) && pickupPlace.id === selectedFixedRoute?.airportPlaceId);
+}
+
+function updateFixedRouteSelectionUI() {
   document.querySelectorAll(".popular-route-button").forEach((button) => {
-    const isSelected = button.dataset.routeName === selectedRouteName;
+    const isSelected =
+      Boolean(selectedFixedRoute) &&
+      button.dataset.routeName === selectedFixedRoute.name &&
+      button.closest(".popular-routes")?.dataset.airport === selectedFixedRoute.airport;
 
     button.classList.toggle("is-selected", isSelected);
     button.setAttribute("aria-pressed", String(isSelected));
@@ -237,6 +330,9 @@ function updateFixedRouteSelectionUI() {
 }
 
 function clearSelectedFixedRoute() {
+  latestRouteRequest++;
+  isRouteLookupPending = false;
+
   if (!selectedFixedRoute) return;
 
   selectedFixedRoute = null;
@@ -249,15 +345,34 @@ function clearSelectedFixedRoute() {
     priceOutput.textContent = "--";
   }
 
+  updatePriceDetails();
   updateNotesForRoute();
 }
 
-async function applySelectedFixedRoute(routeNameOverride) {
-  const route = getSelectedFixedRoute(routeNameOverride);
+// The route shows as chosen straight away from the button's data; Google only confirms the places behind it.
+async function applySelectedFixedRoute(button) {
+  const route = getFixedRouteFromButton(button);
   const pickupInput = document.querySelector("#pickup");
   const dropoffInput = document.querySelector("#dropoff");
 
   if (!route || !pickupInput || !dropoffInput) return;
+
+  const requestId = ++latestRouteRequest;
+
+  isRouteLookupPending = true;
+  selectedFixedRoute = route;
+  pickupPlace = null;
+  dropoffPlace = null;
+
+  pickupInput.value = route.name;
+  dropoffInput.value = route.airportName;
+  pickupInput.setCustomValidity(getMessage("routeLoading"));
+  dropoffInput.setCustomValidity("");
+
+  updateFixedRouteSelectionUI();
+  updateNotesForRoute();
+  updateFlightFieldsForPickup();
+  showFixedRoutePrice();
 
   try {
     const { Place } = await google.maps.importLibrary("places");
@@ -267,12 +382,16 @@ async function applySelectedFixedRoute(routeNameOverride) {
     });
 
     const airportDropoff = new Place({
-      id: PRICING.FARO_AIRPORT_PLACE_ID,
+      id: route.airportPlaceId,
     });
 
     const fields = ["displayName", "formattedAddress", "location"];
 
     await Promise.all([routePickup.fetchFields({ fields }), airportDropoff.fetchFields({ fields })]);
+
+    if (requestId !== latestRouteRequest) return;
+
+    isRouteLookupPending = false;
 
     if (!routePickup.location || !airportDropoff.location) {
       throw new Error("Could not retrieve the route locations.");
@@ -280,31 +399,16 @@ async function applySelectedFixedRoute(routeNameOverride) {
 
     pickupPlace = routePickup;
     dropoffPlace = airportDropoff;
-    selectedFixedRoute = route;
-    updateNotesForRoute();
-    updateFlightFieldsForPickup();
-    updateFixedRouteSelectionUI();
-
-    pickupInput.value = route.name;
-    dropoffInput.value = airportDropoff.displayName || "Faro International Airport (FAO), Faro, Portugal";
-
     pickupInput.setCustomValidity("");
-    dropoffInput.setCustomValidity("");
-
-    const priceOutput = document.querySelector("#price");
-    const timeInput = document.querySelector('input[type="time"]');
-    const pickupTime = timeInput?.value;
-
-    if (priceOutput) {
-      priceOutput.textContent = ` €${calculateSelectedFixedRoutePrice(pickupTime)}`;
-    }
-  } catch (error) {
-    selectedFixedRoute = null;
-    pickupPlace = null;
-    dropoffPlace = null;
 
     updateFlightFieldsForPickup();
-    updateFixedRouteSelectionUI();
+    showFixedRoutePrice();
+  } catch (error) {
+    if (requestId !== latestRouteRequest) return;
+
+    clearFixedRouteJourney();
+    pickupInput.setCustomValidity(getMessage("routeFailed"));
+    pickupInput.reportValidity();
   }
 }
 
@@ -316,7 +420,7 @@ function validateLocations() {
   }
 
   if (pickupPlace.id === dropoffPlace.id) {
-    dropoffInput.setCustomValidity("Pickup and drop-off locations cannot be the same.");
+    dropoffInput.setCustomValidity(getMessage("sameLocations"));
   } else {
     dropoffInput.setCustomValidity("");
   }
@@ -341,9 +445,9 @@ function setupLocationSwap() {
 
     [pickupInput.value, dropoffInput.value] = [dropoffInput.value, pickupInput.value];
 
-    pickupInput.setCustomValidity(pickupPlace ? "" : "Please select a location from the suggestions.");
+    pickupInput.setCustomValidity(pickupPlace ? "" : getMessage("chooseAddress"));
 
-    dropoffInput.setCustomValidity(dropoffPlace ? "" : "Please select a location from the suggestions.");
+    dropoffInput.setCustomValidity(dropoffPlace ? "" : getMessage("chooseAddress"));
 
     for (const list of [pickupSuggestions, dropoffSuggestions]) {
       if (list) {
@@ -360,6 +464,33 @@ function setupLocationSwap() {
   });
 }
 
+// A fixed route needs the exact address, so the notes field moves up under the routes and the "Other details" section is hidden.
+function moveNotesField(form, isFixedRoute) {
+  const notesField = form.querySelector("#notes")?.closest(".transfer-form__field");
+  const addressSlot = form.querySelector(".transfer-form__address-slot");
+  const otherDetails = form.querySelector(".transfer-form__other-details");
+
+  if (!notesField || !addressSlot || !otherDetails) return;
+
+  const targetParent = isFixedRoute ? addressSlot : otherDetails;
+
+  otherDetails.hidden = isFixedRoute;
+
+  if (targetParent.contains(notesField)) return;
+
+  targetParent.append(notesField);
+
+  if (isFixedRoute && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    notesField.animate(
+      [
+        { opacity: 0, transform: "translateY(-0.5rem)" },
+        { opacity: 1, transform: "translateY(0)" },
+      ],
+      { duration: 300, easing: "ease-out" },
+    );
+  }
+}
+
 function updateNotesForRoute() {
   const notesInput = document.querySelector("#notes");
   const notesLabel = document.querySelector('label[for="notes"]');
@@ -369,21 +500,33 @@ function updateNotesForRoute() {
 
   const locale = form.dataset.locale;
   const isPortuguese = locale === "pt";
-  const needsPickupAddress = Boolean(selectedFixedRoute);
+  const needsAddress = Boolean(selectedFixedRoute);
+  const needsDropoffAddress = isAirportPickup();
 
-  if (needsPickupAddress) {
+  moveNotesField(form, needsAddress);
+
+  if (needsAddress && needsDropoffAddress) {
+    notesLabel.textContent = isPortuguese ? "Morada completa de destino *" : "Full drop-off address *";
+
+    notesInput.required = true;
+    notesInput.placeholder = isPortuguese
+      ? "Nome do imóvel, número da porta e rua. Indique também aqui outros pedidos, como cadeiras para criança (ISOFIX), uma paragem intermédia ou um animal numa caixa de transporte."
+      : "Property name, door number and street. Add any other requests here too, like child seats (ISOFIX), an extra stop or a pet in a carrier.";
+  } else if (needsAddress) {
     notesLabel.textContent = isPortuguese ? "Morada completa de recolha *" : "Full pick-up address *";
 
     notesInput.required = true;
     notesInput.placeholder = isPortuguese
-      ? "Por favor, indique a sua morada completa de recolha, incluindo o nome do imóvel, o número da porta, o nome da rua e quaisquer informações adicionais."
-      : "Please provide your full pick-up address. This includes the property name, number and street name and any additional information.";
+      ? "Nome do imóvel, número da porta e rua. Indique também aqui outros pedidos, como cadeiras para criança (ISOFIX), uma paragem intermédia ou um animal numa caixa de transporte."
+      : "Property name, door number and street. Add any other requests here too, like child seats (ISOFIX), an extra stop or a pet in a carrier.";
   } else {
-    notesLabel.textContent = isPortuguese ? "Notas adicionais" : "Additional notes";
+    notesLabel.textContent = isPortuguese
+      ? "Informações adicionais / pedidos especiais"
+      : "Additional information / special requests";
 
     notesInput.required = false;
     notesInput.placeholder = isPortuguese
-      ? "Necessita de cadeiras para criança (ISOFIX), uma paragem intermédia ou transporte de animais de estimação numa caixa de transporte?"
+      ? "Precisa de cadeiras para criança (ISOFIX), uma paragem intermédia ou transporte de animais numa caixa de transporte?"
       : "Do you need child seats (ISOFIX), an intermediate stop or pet transport in a carrier?";
   }
 }
@@ -394,7 +537,7 @@ function updateFlightFieldsForPickup() {
   if (!form) return;
 
   const isPortuguese = form.dataset.locale === "pt";
-  const isRequired = isFaroAirport(pickupPlace);
+  const isRequired = isAirportPickup();
   const optionalText = isPortuguese ? "(opcional)" : "(optional)";
 
   FLIGHT_FIELDS.forEach((field) => {
@@ -417,14 +560,121 @@ function setupPopularRouteButtons() {
     button.dataset.initialized = "true";
 
     button.addEventListener("click", async () => {
-      const routeName = button.dataset.routeName;
-
-      if (!routeName) return;
-
-      await applySelectedFixedRoute(routeName);
+      await applySelectedFixedRoute(button);
     });
   });
 }
+document.addEventListener("astro:page-load", setupPopularRouteButtons);
+
+let latestRouteListChange = 0;
+
+// Fades the open list out, then resizes the area to the new list and fades it in, so the two never overlap.
+async function openRouteList(routeList) {
+  const listsWrapper = document.querySelector(".transfer-form__route-lists");
+
+  if (!listsWrapper) return;
+
+  document.querySelectorAll(".transfer-form__airports button").forEach((button) => {
+    button.setAttribute("aria-expanded", String(button.getAttribute("aria-controls") === routeList?.id));
+  });
+
+  const currentList = listsWrapper.querySelector(".popular-routes.is-open");
+
+  if (currentList === routeList) {
+    // Clicking back before a switch finishes: stop the pending fade so the list still showing stays.
+    if (currentList?.getAnimations().length) {
+      latestRouteListChange++;
+      listsWrapper.getAnimations({ subtree: true }).forEach((animation) => animation.cancel());
+    }
+
+    return;
+  }
+
+  const changeId = ++latestRouteListChange;
+  const isReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const startHeight = listsWrapper.offsetHeight;
+  const startOpacity = currentList ? getComputedStyle(currentList).opacity : 1;
+
+  listsWrapper.getAnimations({ subtree: true }).forEach((animation) => animation.cancel());
+
+  if (currentList && !isReducedMotion) {
+    const heldHeight = { height: `${startHeight}px`, overflow: "hidden" };
+
+    listsWrapper.animate([heldHeight, heldHeight], { duration: 150 });
+
+    try {
+      await currentList.animate([{ opacity: startOpacity }, { opacity: 0 }], { duration: 150, easing: "ease-out" })
+        .finished;
+    } catch {
+      return;
+    }
+
+    if (changeId !== latestRouteListChange) return;
+  }
+
+  currentList?.classList.remove("is-open");
+  routeList?.classList.add("is-open");
+
+  if (isReducedMotion) return;
+
+  const endHeight = listsWrapper.offsetHeight;
+
+  listsWrapper.animate(
+    [
+      { height: `${startHeight}px`, overflow: "hidden" },
+      { height: `${endHeight}px`, overflow: "hidden" },
+    ],
+    { duration: 350, easing: "ease-in-out" },
+  );
+
+  routeList?.animate([{ opacity: 0 }, { opacity: 1 }], {
+    duration: 300,
+    delay: 50,
+    easing: "ease-out",
+    fill: "backwards",
+  });
+}
+
+function clearFixedRouteJourney() {
+  clearSelectedFixedRoute();
+
+  pickupPlace = null;
+  dropoffPlace = null;
+
+  for (const input of [document.querySelector("#pickup"), document.querySelector("#dropoff")]) {
+    if (!input) continue;
+
+    input.value = "";
+    input.setCustomValidity(getMessage("chooseAddress"));
+  }
+
+  const priceOutput = document.querySelector("#price");
+
+  if (priceOutput) {
+    priceOutput.textContent = "--";
+  }
+
+  updateFlightFieldsForPickup();
+}
+
+function setupAirportButtons() {
+  document.querySelectorAll(".transfer-form__airports button").forEach((button) => {
+    if (button.dataset.initialized === "true") return;
+
+    button.dataset.initialized = "true";
+
+    button.addEventListener("click", () => {
+      const isOpen = button.getAttribute("aria-expanded") === "true";
+
+      if (selectedFixedRoute || isRouteLookupPending) {
+        clearFixedRouteJourney();
+      }
+
+      openRouteList(isOpen ? null : document.getElementById(button.getAttribute("aria-controls")));
+    });
+  });
+}
+document.addEventListener("astro:page-load", setupAirportButtons);
 
 // Google maps auto-complete suggestion logic for pickup and drop off
 async function initMapsAuto() {
@@ -433,7 +683,22 @@ async function initMapsAuto() {
   const dropoffInput = document.querySelector("#dropoff");
   const dropoffSuggestions = document.querySelector("#dropoff-suggestions");
 
-  const { AutocompleteSuggestion, AutocompleteSessionToken } = await google.maps.importLibrary("places");
+  pickupPlace = null;
+  dropoffPlace = null;
+  selectedFixedRoute = null;
+  updateFlightFieldsForPickup();
+  updateFixedRouteSelectionUI();
+
+  let places;
+
+  try {
+    places = await google.maps.importLibrary("places");
+  } catch (error) {
+    console.error("Google Maps could not load:", error);
+    return;
+  }
+
+  const { AutocompleteSuggestion, AutocompleteSessionToken } = places;
 
   async function setupAutocomplete(input, suggestionsList, setPlace) {
     if (!input || !suggestionsList) return;
@@ -442,12 +707,13 @@ async function initMapsAuto() {
     let debounceTimer;
     let latestRequest = 0;
 
-    input.setCustomValidity("Please select a location from the suggestions.");
+    input.setCustomValidity(getMessage("chooseAddress"));
 
     input.addEventListener("input", () => {
       clearSelectedFixedRoute();
+      openRouteList(null);
       setPlace(null);
-      input.setCustomValidity("Please select a location from the suggestions.");
+      input.setCustomValidity(getMessage("chooseAddress"));
 
       const value = input.value.trim();
       const requestId = ++latestRequest;
@@ -477,9 +743,13 @@ async function initMapsAuto() {
             if (!prediction) return;
 
             const item = document.createElement("li");
-            item.textContent = prediction.text?.toString() ?? "";
+            const button = document.createElement("button");
 
-            item.addEventListener("click", async () => {
+            button.type = "button";
+            button.textContent = prediction.text?.toString() ?? "";
+            item.append(button);
+
+            button.addEventListener("click", async () => {
               const place = prediction.toPlace();
 
               await place.fetchFields({
@@ -492,6 +762,7 @@ async function initMapsAuto() {
 
               suggestionsList.innerHTML = "";
               suggestionsList.classList.remove("is-open");
+              input.focus();
 
               validateLocations();
               sessionToken = new AutocompleteSessionToken();
@@ -518,15 +789,14 @@ async function initMapsAuto() {
     dropoffPlace = place;
   });
 
-  pickupPlace = null;
-  dropoffPlace = null;
-  selectedFixedRoute = null;
-  updateFlightFieldsForPickup();
-  updateFixedRouteSelectionUI();
+  const urlRouteButton = getRouteButtonFromUrl();
 
-  await applySelectedFixedRoute();
+  if (urlRouteButton) {
+    openRouteList(urlRouteButton.closest(".popular-routes"));
+  }
 
-  setupPopularRouteButtons();
+  await applySelectedFixedRoute(urlRouteButton);
+
   setupLocationSwap();
 
   const timeInput = document.querySelector('input[type="time"]');

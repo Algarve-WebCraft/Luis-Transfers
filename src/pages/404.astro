@@ -1,0 +1,73 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import { getLocalizedPath } from "@i18n/utils";
+
+const pageTitle = "Page Not Found | Luis Ferreira Transfers & Services";
+const pageDescription = "This page doesn't exist or has moved.";
+---
+
+<BaseLayout pageTitle={pageTitle} pageDescription={pageDescription} bodyClass="secondary-page" noIndex>
+  <section class="cmp-hero-section" aria-labelledby="not-found-section">
+    <div class="wrapper wrapper--1080">
+      <div class="not-found-container">
+        <h1 id="not-found-section" class="cmp-hero-heading">
+          Page Not Found
+        </h1>
+
+        <p class="cmp-main-text">
+          This page doesn't exist or has moved. You can go back to the home page, or book your transfer straight away.
+        </p>
+
+        <p class="cmp-main-text" lang="pt-PT">
+          Esta página não existe ou foi movida.{" "}
+          <a href={getLocalizedPath("pt", "home")}>Ir para a página inicial em português</a>.
+        </p>
+
+        <div class="not-found__buttons">
+          <a href={`${getLocalizedPath("en", "transfers")}#jump-to-transfer`} class="cmp-main-btn">
+            BOOK A TRANSFER
+          </a>
+          <a href={getLocalizedPath("en", "home")} class="go-back-button">
+            BACK TO HOME PAGE
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found-container {
+    text-align: center;
+
+    p {
+      max-width: 60ch;
+      margin-inline: auto;
+      margin-top: 1.5rem;
+
+      a {
+        text-decoration: underline;
+      }
+    }
+
+    .not-found__buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 1.5rem 2rem;
+      margin-top: 2.5rem;
+
+      .go-back-button {
+        font-size: var(--fs-13);
+        font-weight: var(--fw-semibold);
+        white-space: nowrap;
+        transition: opacity 0.1s ease-in-out;
+
+        &:hover {
+          opacity: 0.6;
+        }
+      }
+    }
+  }
+</style>

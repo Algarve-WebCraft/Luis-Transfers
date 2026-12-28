@@ -1,5 +1,10 @@
 ---
-const { pageTitle, pageDescription } = Astro.props;
+import { getCurrentPage, getLocalizedPath } from "@i18n/utils";
+
+const { pageTitle, pageDescription, noIndex } = Astro.props;
+
+const locale = Astro.currentLocale === "pt" ? "pt" : "en";
+const currentPage = getCurrentPage(locale, Astro.url.pathname);
 ---
 
 <meta charset="UTF-8" />
@@ -12,6 +17,15 @@ const { pageTitle, pageDescription } = Astro.props;
 <meta property="og:image" content="https://luisferreira.pt/assets/logos/og-logo.webp" />
 <meta property="og:url" content={new URL(Astro.url.pathname, "https://luisferreira.pt")} />
 <meta property="og:type" content="website" />
+{noIndex && <meta name="robots" content="noindex" />}
+{!noIndex && currentPage && (
+  <>
+    <link rel="canonical" href={new URL(getLocalizedPath(locale, currentPage), Astro.site)} />
+    <link rel="alternate" hreflang="en" href={new URL(getLocalizedPath("en", currentPage), Astro.site)} />
+    <link rel="alternate" hreflang="pt-PT" href={new URL(getLocalizedPath("pt", currentPage), Astro.site)} />
+    <link rel="alternate" hreflang="x-default" href={new URL(getLocalizedPath("en", currentPage), Astro.site)} />
+  </>
+)}
 <link rel="icon" type="image/x-icon" href="/assets/logos/favicon.ico" />
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/logos/favicon-logo-16.png" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/logos/favicon-logo-32.png" />

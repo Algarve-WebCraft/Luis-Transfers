@@ -5,11 +5,15 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
+let scrollContext;
+
 document.addEventListener("astro:page-load", () => {
+  scrollContext?.revert();
+
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   requestAnimationFrame(() => {
-    gsapScrollAnimations();
+    scrollContext = gsap.context(gsapScrollAnimations);
     ScrollTrigger.refresh();
   });
 });

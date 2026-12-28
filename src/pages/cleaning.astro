@@ -6,7 +6,7 @@ import cleaningImageTwo from "@assets/images/cleaning-2.jpeg";
 
 const pageTitle = "Cleaning | Luis Ferreira Transfers & Services";
 const pageDescription =
-  "Professional apartment and villa cleaning services throughout the Algarve, for holiday rentals, private homes and property owners.";
+  "Professional apartment and villa cleaning services from Lagos to Burgau, for holiday rentals, private homes and property owners.";
 ---
 
 <BaseLayout pageTitle={pageTitle} pageDescription={pageDescription} bodyClass="secondary-page">
@@ -16,7 +16,7 @@ const pageDescription =
         <div class="hero-text__flex">
           <div>
             <div>
-              <span class="cmp-topper-heading">CARVOEIRO • LAGOA • ALGARVE</span>
+              <span class="cmp-topper-heading">LAGOS • LUZ • BURGAU</span>
               <h1 id="hero-section" class="cmp-hero-heading">
                 Villa and Apartment Cleaning Services
               </h1>
@@ -25,7 +25,7 @@ const pageDescription =
             <div>
               <p class="cmp-main-text">
                 Thorough care, high-quality cleaning and attention to detail in every service, with flexible solutions
-                for private property owners and holiday rentals throughout the Algarve. Scheduling tailored to each
+                for private property owners and holiday rentals between Lagos and Burgau. Scheduling tailored to each
                 property's needs, ensuring clean, fresh spaces ready to welcome guests or residents.
               </p>
             </div>
@@ -461,15 +461,14 @@ const pageDescription =
       <div class="aside-container">
         <div class="aside-flex-container">
           <div class="aside-text-container">
-            <span class="cmp-topper-heading">•&nbsp; DIRECT SERVICE &nbsp;•&nbsp; Throughout the Algarve</span>
+            <span class="cmp-topper-heading">•&nbsp; DIRECT SERVICE &nbsp;•&nbsp; From Lagos to Burgau</span>
 
             <h2 id="aside-section" class="cmp-hero-heading">
               Book Directly. No Lengthy Forms.
             </h2>
 
             <p class="cmp-main-text">
-              We focus exclusively on thorough cleaning and hygiene, ensuring every guest arrives in an immaculate
-              environment, as if they were the first to stay in the property.
+              Send us a message or give us a call with the date and the property, and we'll confirm a time with you.
             </p>
           </div>
 
@@ -747,7 +746,10 @@ const pageDescription =
 
           p {
             margin-top: 1.5rem;
-            max-width: 90%;
+
+            @media (width > 47.5rem) {
+              max-width: 90%;
+            }
           }
         }
       }
@@ -763,6 +765,14 @@ const pageDescription =
           margin-bottom: unset;
           flex-direction: row;
           margin-bottom: 3rem;
+        }
+
+        & + .card-flex {
+          @media (width <= 80rem) {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #00000024;
+          }
         }
 
         .card-text {
@@ -802,6 +812,13 @@ const pageDescription =
           align-items: end;
           min-width: 6rem;
           margin-top: 0.5rem;
+
+          @media (width <= 80rem) {
+            flex-direction: row;
+            justify-content: end;
+            align-items: baseline;
+            gap: 0.75rem;
+          }
 
           span:first-child {
             font-size: var(--fs-28);

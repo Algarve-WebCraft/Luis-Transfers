@@ -6,7 +6,7 @@ import cleaningImageTwo from "@assets/images/cleaning-2.jpeg";
 
 const pageTitle = "Limpeza | Luis Ferreira Transferências e Serviços";
 const pageDescription =
-  "Serviços profissionais de limpeza de apartamentos e moradias em todo o Algarve, para alojamentos locais, habitações particulares e proprietários.";
+  "Serviços profissionais de limpeza de apartamentos e moradias entre Lagos e Burgau, para alojamentos locais, habitações particulares e proprietários.";
 ---
 
 <BaseLayout pageTitle={pageTitle} pageDescription={pageDescription} bodyClass="secondary-page">
@@ -16,16 +16,16 @@ const pageDescription =
         <div class="hero-text__flex">
           <div>
             <div>
-              <span class="cmp-topper-heading">CARVOEIRO • LAGOA • ALGARVE</span>
+              <span class="cmp-topper-heading">LAGOS • LUZ • BURGAU</span>
               <h1 id="hero-section" class="cmp-hero-heading">
-                Serviços de Limpeza de Vilas e Apartamentos
+                Serviços de Limpeza de Moradias e Apartamentos
               </h1>
             </div>
 
             <div>
               <p class="cmp-main-text">
                 Cuidado rigoroso, higienização de qualidade e atenção ao detalhe em cada serviço, com soluções flexíveis
-                para proprietários particulares e alojamentos de férias em todo o Algarve. Agendamento adaptado às
+                para proprietários particulares e alojamentos de férias entre Lagos e Burgau. Agendamento adaptado às
                 necessidades de cada propriedade, garantindo espaços limpos, frescos e prontos a receber hóspedes ou
                 residentes.
               </p>
@@ -122,8 +122,8 @@ const pageDescription =
             <div class="card-text">
               <span class="cmp-small-heading">Limpeza Intermédia</span>
               <p>
-                Ideal para manutenção ligeira durante estadias prolongadas, refrescamento semanal ou preparação pré-
-                visita.
+                Ideal para manutenção ligeira durante estadias prolongadas, refrescamento semanal ou preparação
+                pré-visita.
               </p>
               <ul>
                 <li>
@@ -465,15 +465,14 @@ const pageDescription =
       <div class="aside-container">
         <div class="aside-flex-container">
           <div class="aside-text-container">
-            <span class="cmp-topper-heading">•&nbsp; SERVIÇO DIRETO &nbsp;•&nbsp; Todo o Algarve</span>
+            <span class="cmp-topper-heading">•&nbsp; SERVIÇO DIRETO &nbsp;•&nbsp; De Lagos a Burgau</span>
 
             <h2 id="aside-section" class="cmp-hero-heading">
               Agendamento Direto. Sem Formulários Morosos.
             </h2>
 
             <p class="cmp-main-text">
-              Focamo-nos exclusivamente no rigor da higienização para que cada hóspede entre num ambiente
-              irrepreensível, como se estreasse a casa.
+              Envie-nos uma mensagem ou ligue-nos com a data e o imóvel, e combinamos consigo um horário.
             </p>
           </div>
 
@@ -507,7 +506,7 @@ const pageDescription =
                 <path d="M5.73333 9.73333L10.4333 5.03333L9.5 4.1L5.73333 7.86667L3.83333 5.96667L2.9 6.9L5.73333 9.73333ZM6.66667 13.3333C5.74444 13.3333 4.87778 13.1583 4.06667 12.8083C3.25556 12.4583 2.55 11.9833 1.95 11.3833C1.35 10.7833 0.875 10.0778 0.525 9.26667C0.175 8.45555 0 7.58889 0 6.66667C0 5.74444 0.175 4.87778 0.525 4.06667C0.875 3.25556 1.35 2.55 1.95 1.95C2.55 1.35 3.25556 0.875 4.06667 0.525C4.87778 0.175 5.74444 0 6.66667 0C7.58889 0 8.45555 0.175 9.26667 0.525C10.0778 0.875 10.7833 1.35 11.3833 1.95C11.9833 2.55 12.4583 3.25556 12.8083 4.06667C13.1583 4.87778 13.3333 5.74444 13.3333 6.66667C13.3333 7.58889 13.1583 8.45555 12.8083 9.26667C12.4583 10.0778 11.9833 10.7833 11.3833 11.3833C10.7833 11.9833 10.0778 12.4583 9.26667 12.8083C8.45555 13.1583 7.58889 13.3333 6.66667 13.3333ZM6.66667 12C8.15556 12 9.41667 11.4833 10.45 10.45C11.4833 9.41667 12 8.15556 12 6.66667C12 5.17778 11.4833 3.91667 10.45 2.88333C9.41667 1.85 8.15556 1.33333 6.66667 1.33333C5.17778 1.33333 3.91667 1.85 2.88333 2.88333C1.85 3.91667 1.33333 5.17778 1.33333 6.66667C1.33333 8.15556 1.85 9.41667 2.88333 10.45C3.91667 11.4833 5.17778 12 6.66667 12Z" />
               </svg>
 
-              <span>Atendimento em Português e Inglês</span>
+              <span>Atendimento em português e inglês</span>
             </li>
 
             <li>
@@ -755,7 +754,10 @@ const pageDescription =
 
           p {
             margin-top: 1.5rem;
-            max-width: 90%;
+
+            @media (width > 47.5rem) {
+              max-width: 90%;
+            }
           }
         }
       }
@@ -771,6 +773,14 @@ const pageDescription =
           margin-bottom: unset;
           flex-direction: row;
           margin-bottom: 3rem;
+        }
+
+        & + .card-flex {
+          @media (width <= 80rem) {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #00000024;
+          }
         }
 
         .card-text {
@@ -810,6 +820,13 @@ const pageDescription =
           align-items: end;
           min-width: 6rem;
           margin-top: 0.5rem;
+
+          @media (width <= 80rem) {
+            flex-direction: row;
+            justify-content: end;
+            align-items: baseline;
+            gap: 0.75rem;
+          }
 
           span:first-child {
             font-size: var(--fs-28);

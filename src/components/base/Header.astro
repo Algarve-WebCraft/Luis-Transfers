@@ -1,15 +1,8 @@
 ---
-import { getLocalizedPath } from "@i18n/utils";
-import { routes, Page } from "@i18n/routes";
+import { getCurrentPage, getLocalizedPath } from "@i18n/utils";
 
 const locale = Astro.currentLocale === "pt" ? "pt" : "en";
-const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
-
-const currentPage =
-  (Object.keys(routes[locale]) as Page[]).find((page) => {
-    const path = getLocalizedPath(locale, page);
-    return (path.replace(/\/+$/, "") || "/") === currentPath;
-  }) ?? "home";
+const currentPage = getCurrentPage(locale, Astro.url.pathname) ?? "home";
 
 const englishURL = getLocalizedPath("en", currentPage);
 const portugueseURL = getLocalizedPath("pt", currentPage);
@@ -54,13 +47,13 @@ const navItems = [
       </nav>
 
       <div class="language-switcher">
-        <a href={englishURL} lang="en" aria-label="English" title="English">
+        <a href={englishURL} lang="en" aria-label="EN, English" title="English">
           EN
         </a>
 
         <span>|</span>
 
-        <a href={portugueseURL} lang="pt-PT" aria-label="Português" title="Português">
+        <a href={portugueseURL} lang="pt-PT" aria-label="PT, Português" title="Português">
           PT
         </a>
       </div>

@@ -2,7 +2,6 @@
 import { Image } from "astro:assets";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import rentalPhoto from "@assets/images/apart-two.webp";
-import RoutesCards from "@components/other/RoutesCards.astro";
 import TransferForm from "@components/other/TransferForm.astro";
 import HeroSlider from "@components/other/HeroSlider.astro";
 
@@ -57,7 +56,7 @@ const pageDescription =
           Book Your Transfer Now
         </h2>
 
-        <TransferForm layout="full" />
+        <TransferForm />
 
         <div class="hero-bottom-container">
           <span>
@@ -78,7 +77,7 @@ const pageDescription =
               />
             </svg>
 
-            <span>Airport Meet & Greet</span>
+            <span>Pick-Up at Arrivals</span>
           </span>
 
           <span>
@@ -134,7 +133,7 @@ const pageDescription =
           <p class="cmp-body-mini-text">
             22:00 to 06:00: + €10
             <br />
-            00:00 to 04:00: + €15
+            00:00 to 04:00: + €15 instead
           </p>
         </div>
       </div>
@@ -147,9 +146,9 @@ const pageDescription =
         <div>
           <h3 class="cmp-small-heading">Trips to Lisbon and Seville</h3>
           <p class="cmp-body-mini-text">
-            Dedicated 24-hour availability and
+            From €165 • Airport pick-up: + €10
             <br />
-            assistance with late arrivals.
+            22:00 to 06:00: + €20
           </p>
         </div>
       </div>
@@ -169,28 +168,6 @@ const pageDescription =
     </div>
   </section>
 
-  <section class="cmp-main-section" aria-labelledby="popular-routes-section">
-    <div class="wrapper" data-animate="fade-in">
-      <div class="popular-routes-container">
-        <div class="popular-routes__text">
-          <span class="cmp-topper-heading">POPULAR ROUTES • TRANSPARENT PRICING</span>
-          <h2 id="popular-routes-section" class="cmp-main-heading">
-            Popular Fixed Fares —<br />
-            Faro Airport
-          </h2>
-        </div>
-
-        <p class="cmp-body-text">
-          Explore the available routes to and from Faro Airport, with fixed prices for each journey. Choose your
-          preferred option to pre-fill the booking form, where you can enter your exact pick-up location and the
-          remaining details of your trip.
-        </p>
-      </div>
-
-      <RoutesCards gridContainerWidth="15rem" />
-    </div>
-  </section>
-
   <section class="cmp-main-section" aria-labelledby="excellence-section">
     <div class="wrapper" data-animate="fade-in">
       <div class="excellence-container">
@@ -206,8 +183,8 @@ const pageDescription =
           <br />
           <p class="cmp-body-text">
             Unlike generic platforms or mass-market transfer services, every journey is personally arranged and carried
-            out. No intermediate stops, no unnecessary waiting, ensuring a smooth journey from your first greeting at
-            the terminal.
+            out. No intermediate stops, no unnecessary waiting, ensuring a smooth journey from the moment you leave the
+            terminal.
           </p>
         </div>
 
@@ -235,10 +212,10 @@ const pageDescription =
             </svg>
 
             <div>
-              <h3>Meet and Greet on Arrival</h3>
+              <h3>Waiting for You at Arrivals</h3>
               <p class="cmp-body-mini-text">
-                A warm, personalised welcome in Faro arrivals hall, with clear identification and immediate assistance
-                with your luggage.
+                Your driver waits just outside the arrivals exit at Faro Airport and helps you with your luggage
+                straight away.
               </p>
             </div>
           </div>
@@ -299,9 +276,9 @@ const pageDescription =
         </h2>
 
         <p class="cmp-body-text">
-          Thorough cleaning, fresh linen and room preparation for holiday homes and residential properties in the
-          Algarve. A flexible, personalised service tailored to each property's needs, with no long-term contracts and
-          appointments arranged around your availability.
+          Thorough cleaning, fresh linen and room preparation for holiday homes and residential properties between Lagos
+          and Burgau. A flexible, personalised service tailored to each property's needs, with no long-term contracts
+          and appointments arranged around your availability.
         </p>
       </div>
 
@@ -461,13 +438,13 @@ const pageDescription =
             <span class="cmp-topper-heading">• RECOMMENDED STAY</span>
 
             <h2 id="rental-section" class="cmp-main-heading">
-              Holiday Accommodation in Carvoeiro
+              Holiday Accommodation in Luz
             </h2>
 
             <p class="cmp-body-text">
-              A bright, welcoming apartment just steps from the village centre and Carvoeiro’s beaches. Contemporary
-              Mediterranean décor, a spacious sea-view balcony, a generous living area and a fully equipped kitchen for
-              a relaxing stay to remember.
+              A bright, welcoming apartment just steps from the village centre and Luz Beach. Contemporary Mediterranean
+              décor, a spacious sea-view balcony, a generous living area and a fully equipped kitchen for a relaxing
+              stay to remember.
             </p>
           </div>
 
@@ -490,7 +467,7 @@ const pageDescription =
                 />
               </svg>
 
-              <span>Wi-Fi & Air Conditioning</span>
+              <span>Wi-Fi & 50-inch TV</span>
             </div>
 
             <div>
@@ -512,7 +489,7 @@ const pageDescription =
                 />
               </svg>
 
-              <span>Near Carvoeiro Beach</span>
+              <span>Near Luz Beach</span>
             </div>
           </div>
 
@@ -747,27 +724,6 @@ const pageDescription =
         min-width: 1rem;
         width: 1rem;
         margin-left: 1rem;
-      }
-    }
-  }
-
-  .popular-routes-container {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 0.75rem;
-    margin-bottom: 2rem;
-
-    @media (width > 47.5rem) {
-      flex-direction: row;
-      margin-bottom: 5rem;
-      gap: 4rem;
-    }
-
-    p {
-      @media (width > 47.5rem) {
-        max-width: 40%;
-        align-self: end;
       }
     }
   }

@@ -8,21 +8,39 @@ import apartFour from "@assets/images/apart-four.webp";
 import apartFive from "@assets/images/apart-five.webp";
 import apartSix from "@assets/images/apart-six.webp";
 import apartSeven from "@assets/images/apart-seven.webp";
-import rentalMap from "@assets/images/rental-map.png";
+import apartEight from "@assets/images/apart-eight.jpg";
+import apartNine from "@assets/images/apart-nine.jpg";
+import apartTen from "@assets/images/apart-ten.jpg";
+import rentalMap from "@assets/images/luz-map.png";
+import rentalVideo from "@assets/images/rental-video.mp4";
+import rentalVideoPoster from "@assets/images/rental-video-poster.jpg";
 import "glightbox/dist/css/glightbox.css";
 
-const apartmentImages = [apartTwo, apartOne, apartThree, apartFour, apartFive, apartSix, apartSeven];
+const apartmentImages = [
+  { src: apartEight, alt: "Vista da sala, pelas portas, para o terraço, as palmeiras e a Praia da Luz" },
+  { src: apartNine, alt: "Sala com sofás e porta de correr para o terraço com vista mar" },
+  { src: apartOne, alt: "Quarto com duas camas, secretária e roupeiro com espelho" },
+  { src: apartTen, alt: "Terraço com mesa de refeições, cadeiras e espreguiçadeira" },
+  { src: apartTwo, alt: "Sala com sofás e mesa de centro" },
+  { src: apartSix, alt: "Cozinha com placa, chaleira e torradeira" },
+  { src: apartFive, alt: "Quarto com duas camas, roupeiro com espelho e vista para o corredor" },
+  { src: apartFour, alt: "Segundo quarto com duas camas e janela" },
+  { src: apartThree, alt: "Casa de banho com lavatório, bidé e banheira" },
+  { src: apartSeven, alt: "Palmeiras iluminadas à noite junto à praia" },
+];
 
 const lightboxImages = await Promise.all(
   apartmentImages.map((image) =>
     getImage({
-      src: image,
-      width: Math.min(image.width, 2000),
+      src: image.src,
+      width: Math.min(image.src.width, 2000),
       format: "webp",
       quality: 100,
     }),
   ),
 );
+
+const videoPoster = await getImage({ src: rentalVideoPoster, format: "webp" });
 
 const pageTitle = "Alojamento | Luis Ferreira Transferências e Serviços";
 const pageDescription =
@@ -35,17 +53,16 @@ const pageDescription =
       <div class="hero-container">
         <div class="hero__text-container">
           <div>
-            <span class="cmp-topper-heading">CARVOEIRO, ALGARVE &nbsp;&nbsp;•&nbsp;&nbsp; BEM NA PRAIA</span>
+            <span class="cmp-topper-heading">LUZ, ALGARVE &nbsp;&nbsp;•&nbsp;&nbsp; BEM NA PRAIA</span>
             <h1 id="hero-section" class="cmp-hero-heading">
-              Apartamento de Férias em Carvoeiro
+              Apartamento de Férias na Luz
             </h1>
           </div>
 
           <div>
             <p class="cmp-main-text">
               O seu refúgio à beira-mar no coração do Algarve. Desfrute de espaços luminosos, tranquilidade e conforto
-              moderno, praticamente em cima da praia e a poucos instantes do centro histórico de Carvoeiro. Disponível
-              por apenas
+              moderno, praticamente em cima da praia e a poucos minutos do centro da Luz. Disponível por apenas
               <strong>&nbsp;€350 por semana&nbsp;</strong>
               até ao final de março.
             </p>
@@ -85,13 +102,37 @@ const pageDescription =
               ]}
               href={lightboxImages[index].src}
               data-gallery="apartment-gallery"
-              aria-label={`Ver imagem do apartamento ${index + 1}`}
+              data-alt={image.alt}
             >
               {(index === 0 || index < 4) && (
-                <Image src={image} alt="Fotos do imóvel para arrendamento" format="webp" layout="constrained" />
+                <Image src={image.src} alt={image.alt} format="webp" layout="constrained" />
               )}
             </a>
           ))}
+
+          <a
+            class="hero-image glightbox lightbox-only"
+            href="#rental-video"
+            data-gallery="apartment-gallery"
+            data-width="480px"
+            data-height="auto"
+            data-alt="Vídeo de apresentação do apartamento e do terraço"
+          ></a>
+        </div>
+
+        <div hidden>
+          <div id="rental-video" class="rental-video">
+            <video
+              src={rentalVideo}
+              poster={videoPoster.src}
+              width="478"
+              height="850"
+              controls
+              playsinline
+              preload="none"
+              aria-label="Vídeo de apresentação do apartamento e do terraço"
+            ></video>
+          </div>
         </div>
       </div>
     </div>
@@ -102,7 +143,7 @@ const pageDescription =
       <div class="details-container">
         <div>
           <div class="details__header-container">
-            <span class="cmp-topper-heading">ALOJAMENTO EXCLUSIVO • CARVOEIRO</span>
+            <span class="cmp-topper-heading">ALOJAMENTO EXCLUSIVO • LUZ</span>
             <h2 id="details-section" class="cmp-main-heading">
               A tranquilidade do mar aliada à comodidade da vila
             </h2>
@@ -116,8 +157,8 @@ const pageDescription =
             <br />
 
             <p class="cmp-body-text">
-              A curta distância a pé de padarias locais, restaurantes de peixe fresco e da icónica praia de Carvoeiro,
-              poderá usufruir das suas férias com total autonomia e sem necessidade diária de viatura.
+              A curta distância a pé de padarias locais, restaurantes de peixe fresco e da icónica Praia da Luz, poderá
+              usufruir das suas férias com total autonomia e sem necessidade diária de viatura.
             </p>
           </div>
 
@@ -209,7 +250,7 @@ const pageDescription =
               <div>
                 <h3>Wi-Fi Fibra Alta Velocidade</h3>
                 <p class="cmp-body-mini-text">
-                  Conexão estável e ultra rápida (500 Mbps), ideal para entretenimento, streaming 4K ou teletrabalho.
+                  Conexão estável e ultrarrápida (500 Mbps), ideal para entretenimento, streaming 4K ou teletrabalho.
                 </p>
               </div>
             </div>
@@ -315,12 +356,12 @@ const pageDescription =
     <div class="wrapper" data-animate="fade-in">
       <div class="map-container">
         <h2 id="map-section" class="cmp-main-heading">
-          Carvoeiro & Envolvente Costeira
+          Luz & Envolvente Costeira
         </h2>
 
         <p class="cmp-main-text">
-          Fácil acesso aos passadiços do Algar Seco, às emblemáticas grutas de Benagil e aos mais prestigiados campos de
-          golfe do barlavento algarvio.
+          Fácil acesso ao trilho das falésias da Rocha Negra, às famosas falésias da Ponta da Piedade, em Lagos, e a
+          alguns dos mais prestigiados campos de golfe do barlavento algarvio.
           <br />
           <br />A localização privilegiada permite ainda desfrutar de praias deslumbrantes, restaurantes de qualidade e
           encantadoras vilas costeiras, tornando cada estadia numa experiência verdadeiramente especial.
@@ -329,7 +370,7 @@ const pageDescription =
         <div class="map__inner-container">
           <Image
             src={rentalMap}
-            alt="Imagem Google Maps da região de Carvoeiro"
+            alt="Imagem do Google Maps da zona da Luz"
             format="webp"
             layout="constrained"
             class="map-image"
@@ -337,7 +378,7 @@ const pageDescription =
 
           <a
             class="map-text"
-            href="https://maps.app.goo.gl/DXrLqmKVB8JL9ZCD9"
+            href="https://www.google.com/maps/search/?api=1&query=Praia+da+Luz"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -350,7 +391,7 @@ const pageDescription =
               </svg>
 
               <div>
-                <span class="cmp-small-heading">Praia de Carvoeiro</span>
+                <span class="cmp-small-heading">Praia da Luz</span>
                 <span class="cmp-small-heading">Uma localização privilegiada</span>
               </div>
             </div>
@@ -508,6 +549,19 @@ const pageDescription =
     .hero-image:nth-child(4) {
       aspect-ratio: 2 / 1;
       grid-column: 2 / 3;
+
+      @media (width > 43.75rem) {
+        aspect-ratio: auto;
+        position: relative;
+      }
+
+      img {
+        @media (width > 43.75rem) {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+        }
+      }
     }
 
     .hero-image:nth-child(2) {
@@ -657,8 +711,9 @@ const pageDescription =
             padding: 0.6rem;
             background: #e7e8e9d8;
             border-radius: 4px;
-            max-width: 2.5rem;
-            min-width: 2.25rem;
+            flex-shrink: 0;
+            width: 2.5rem;
+            height: 2.5rem;
           }
         }
       }
@@ -802,6 +857,28 @@ const pageDescription =
       }
     }
   }
+
+  :global(.gslide-inline:has(.rental-video)) {
+    background: #000;
+  }
+
+  :global(.gslide-inline .rental-video) {
+    padding: 0;
+
+    video {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: calc(100vh - 5rem);
+
+      /* GLightbox removes the outline from slide videos with !important. */
+      &:focus-visible,
+      &.focused {
+        outline: 2px solid var(--clr-white-10) !important;
+        outline-offset: -4px;
+      }
+    }
+  }
 </style>
 
 <script>
@@ -809,10 +886,24 @@ const pageDescription =
 
   let lightbox;
 
+  // The native video controls keep key presses to themselves, so Escape is caught before they get it.
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key !== "Escape" || !document.activeElement?.matches(".glightbox-container video")) return;
+
+      event.stopPropagation();
+      lightbox?.close();
+    },
+    true,
+  );
+
   document.addEventListener("astro:page-load", () => {
     lightbox?.destroy();
 
     if (!document.querySelector(".glightbox")) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     lightbox = GLightbox({
       selector: ".glightbox",
@@ -820,6 +911,29 @@ const pageDescription =
       keyboardNavigation: true,
       loop: false,
       zoomable: true,
+      ...(reducedMotion && { openEffect: "none", closeEffect: "none", slideEffect: "none" }),
+    });
+
+    // GLightbox switches to its slide effect on touch screens when it opens
+    if (reducedMotion) lightbox.on("open", () => (lightbox.settings.slideEffect = "none"));
+
+    // GLightbox's focus trap only cycles through .gbtn elements, so the video on screen joins it.
+    lightbox.on("slide_changed", ({ prev, current }) => {
+      const slides = document.querySelectorAll(".glightbox-container .gslide");
+      const previousVideo = slides[prev.index]?.querySelector("video");
+      const currentVideo = slides[current.index]?.querySelector("video");
+
+      previousVideo?.pause();
+      previousVideo?.classList.remove("gbtn", "focused");
+
+      if (previousVideo && previousVideo === document.activeElement) {
+        document.querySelector("#glightbox-body")?.focus();
+      }
+
+      if (currentVideo) {
+        currentVideo.classList.add("gbtn");
+        currentVideo.dataset.taborder = "4";
+      }
     });
   });
 </script>

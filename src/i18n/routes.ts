@@ -5,6 +5,9 @@ export const routes = {
     cleaning: "cleaning",
     rental: "rental",
     contact: "contact",
+    privacy: "privacy",
+    terms: "terms",
+    confirmation: "confirmation",
   },
   pt: {
     home: "",
@@ -12,6 +15,9 @@ export const routes = {
     cleaning: "limpeza",
     rental: "alojamento",
     contact: "contacto",
+    privacy: "privacidade",
+    terms: "termos",
+    confirmation: "confirmação",
   },
 } as const;
 

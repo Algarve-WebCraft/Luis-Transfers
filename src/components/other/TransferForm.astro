@@ -1,312 +1,299 @@
 ---
-const { layout } = Astro.props;
+import { routeAirports } from "@data/fixedRoutes.js";
 ---
 
-<form
-  class:list={[`transfer-form transfer-form--${layout}`]}
-  id="booking-form"
-  data-locale={Astro.currentLocale}
-  data-astro-reload
->
-  <div>
-    <label for="name">{Astro.currentLocale === "pt" ? "NOME COMPLETO" : "FULL NAME"}*</label>
-    <input
-      type="text"
-      id="name"
-      name="name"
-      placeholder={Astro.currentLocale === "pt" ? "Ex. José Silva" : "Eg. John Smith"}
-      required
-    />
-  </div>
+<form class="transfer-form" id="booking-form" data-locale={Astro.currentLocale} data-astro-reload>
+  <fieldset>
+    <legend>{Astro.currentLocale === "pt" ? "Percurso" : "Journey"}</legend>
 
-  <div>
-    <label for="email">E-MAIL *</label>
-    <input
-      type="email"
-      id="email"
-      name="email"
-      placeholder={Astro.currentLocale === "pt" ? "Ex. jose@exemplo.com" : "Eg. john@example.com"}
-      required
-    />
-  </div>
+    <div class="transfer-form__locations">
+      <div class="transfer-form__field">
+        <label for="pickup">
+          {Astro.currentLocale === "pt" ? "LOCAL DE RECOLHA (ORIGEM) *" : "PICKUP LOCATION (ORIGIN) *"}
+        </label>
+        <input
+          type="text"
+          id="pickup"
+          name="pickup"
+          placeholder={
+            Astro.currentLocale === "pt"
+              ? "Comece a escrever o local de recolha..."
+              : "Start typing a pickup location..."
+          }
+          autocomplete="off"
+          required
+        />
+        <ul id="pickup-suggestions" class="form-maps-dropdown"></ul>
+      </div>
 
-  <div class="form-phone-field">
-    <label for="phone">{Astro.currentLocale === "pt" ? "TELEFONE" : "PHONE"}/ WHATSAPP *</label>
-    <input type="tel" id="phone" name="phone" required />
-  </div>
+      <button type="button" id="swap-locations" class="location-swap-button">
+        <svg
+          viewBox="0 0 24 24"
+          width="26"
+          height="26"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M7 7h14l-4-4" />
+          <path d="M21 7l-4 4" />
+          <path d="M17 17H3l4 4" />
+          <path d="M3 17l4-4" />
+        </svg>
+        <span>{Astro.currentLocale === "pt" ? "Inverter sentido" : "Swap direction"}</span>
+      </button>
 
-  <div class="popular-routes-container">
-    <p class="popular-routes-label" id="popular-routes-label">
-      {Astro.currentLocale === "pt"
-        ? "Introduza uma morada específica ou selecione uma rota fixa para o Aeroporto de Faro:"
-        : "Enter a specific address or select a fixed route for Faro Airport:"}
-    </p>
-
-    <div class="popular-routes-box">
-      <ul id="popular-routes">
-        <li>
-          <button type="button" class="popular-route-button" data-route-name="Aljezur, Portugal">
-            <span class="popular-route-name">Aljezur</span>
-            <span class="popular-route-price">(€79)</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="popular-route-button" data-route-name="Alvor, Portugal">
-            <span class="popular-route-name">Alvor</span>
-            <span class="popular-route-price">(€49)</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="popular-route-button" data-route-name="Armação de Pêra, Portugal">
-            <span class="popular-route-name">Armação de Pêra</span>
-            <span class="popular-route-price">(€37)</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="popular-route-button" data-route-name="Burgau, Portugal">
-            <span class="popular-route-name">Burgau</span>
-            <span class="popular-route-price">(€69)</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="popular-route-button" data-route-name="Carvoeiro, Portugal">
-            <span class="popular-route-name">Carvoeiro</span>
-            <span class="popular-route-price">(€49)</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="popular-route-button" data-route-name="Ferragudo, Portugal">
-            <span class="popular-route-name">Ferragudo</span>
-            <span class="popular-route-price">(€49)</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="popular-route-button" data-route-name="Lagoa, Portugal">
-            <span class="popular-route-name">Lagoa</span>
-            <span class="popular-route-price">(€47)</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="popular-route-button" data-route-name="Lagos, Portugal">
-            <span class="popular-route-name">Lagos</span>
-            <span class="popular-route-price">(€59)</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="popular-route-button" data-route-name="Luz, Portugal">
-            <span class="popular-route-name">Luz</span>
-            <span class="popular-route-price">(€64)</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="popular-route-button" data-route-name="Portimão, Portugal">
-            <span class="popular-route-name">Portimão</span>
-            <span class="popular-route-price">(€49)</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="popular-route-button" data-route-name="Salema, Portugal">
-            <span class="popular-route-name">Salema</span>
-            <span class="popular-route-price">(€69)</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="popular-route-button" data-route-name="Sagres, Portugal">
-            <span class="popular-route-name">Sagres</span>
-            <span class="popular-route-price">(€79)</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="popular-route-button" data-route-name="Silves, Portugal">
-            <span class="popular-route-name">Silves</span>
-            <span class="popular-route-price">(€47)</span>
-          </button>
-        </li>
-      </ul>
+      <div class="transfer-form__field">
+        <label for="dropoff">{Astro.currentLocale === "pt" ? "LOCAL DE DESTINO *" : "DROP-OFF LOCATION *"}</label>
+        <input
+          type="text"
+          id="dropoff"
+          name="dropoff"
+          placeholder={
+            Astro.currentLocale === "pt"
+              ? "Comece a escrever o local de destino..."
+              : "Start typing a drop-off location..."
+          }
+          autocomplete="off"
+          required
+        />
+        <ul id="dropoff-suggestions" class="form-maps-dropdown"></ul>
+      </div>
     </div>
+
+    <div class="transfer-form__routes">
+      <p>
+        {Astro.currentLocale === "pt"
+          ? "Escreva qualquer morada nos campos acima ou escolha um aeroporto abaixo para ver os preços fixos de e para a sua localidade."
+          : "Type any address in the boxes above, or choose an airport below to see fixed prices to and from your town."}
+      </p>
+
+      <div
+        class="transfer-form__airports"
+        role="group"
+        aria-label={Astro.currentLocale === "pt" ? "Aeroporto" : "Airport"}
+      >
+        {routeAirports.map((airport) => (
+          <button type="button" aria-expanded="false" aria-controls={`fixed-routes-${airport.id}`}>
+            {Astro.currentLocale === "pt" ? airport.namePt : airport.name} ({airport.code})
+          </button>
+        ))}
+      </div>
+
+      <div class="transfer-form__route-lists">
+        {routeAirports.map((airport) => {
+          const airportName =
+            Astro.currentLocale === "pt" ? `Aeroporto de ${airport.namePt}` : `${airport.name} Airport`;
+
+          return (
+            <div
+              class="popular-routes"
+              id={`fixed-routes-${airport.id}`}
+              data-airport={airport.id}
+              data-airport-place-id={airport.placeId}
+              data-airport-name={`${airportName} (${airport.code})`}
+            >
+              <ul
+                aria-label={
+                  Astro.currentLocale === "pt"
+                    ? `Preços fixos de e para o ${airportName}`
+                    : `Fixed prices to and from ${airportName}`
+                }
+              >
+                {airport.routes.map((route) => (
+                  <li>
+                    <button
+                      type="button"
+                      class="popular-route-button"
+                      data-route-name={route.name}
+                      data-place-id={route.placeId}
+                      data-fixed-price={route.price.replace("€", "")}
+                    >
+                      <span>{route.name.replace(", Portugal", "")}</span>
+                      <span>({route.price})</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+
+    <div class="transfer-form__address-slot"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>{Astro.currentLocale === "pt" ? "Data e passageiros" : "Date and passengers"}</legend>
+
+    <div class="transfer-form__grid transfer-form__grid--trip">
+      <div class="transfer-form__field">
+        <label for="date">{Astro.currentLocale === "pt" ? "DATA *" : "DATE *"}</label>
+        <input type="date" id="date" name="date" required />
+      </div>
+
+      <div class="transfer-form__field">
+        <label for="time">{Astro.currentLocale === "pt" ? "HORA *" : "TIME *"}</label>
+        <input type="time" id="time" name="time" required />
+      </div>
+
+      <div class="transfer-form__field">
+        <label for="passengers">{Astro.currentLocale === "pt" ? "PASSAGEIROS *" : "PASSENGERS *"}</label>
+        <select id="passengers" name="passengers" required>
+          <option value="" selected disabled>
+            {Astro.currentLocale === "pt" ? "Número de passageiros" : "Select passengers"}
+          </option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+        </select>
+      </div>
+
+      <div class="transfer-form__field">
+        <label for="bags">{Astro.currentLocale === "pt" ? "BAGAGEM *" : "LUGGAGE *"}</label>
+        <select id="bags" name="bags" required>
+          <option value="" selected disabled>
+            {Astro.currentLocale === "pt" ? "Selecione a bagagem" : "Select luggage"}
+          </option>
+          <option value="0">{Astro.currentLocale === "pt" ? "Sem bagagem" : "No luggage"}</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+        </select>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>{Astro.currentLocale === "pt" ? "Dados do voo" : "Flight details"}</legend>
+
+    <div class="transfer-form__grid transfer-form__grid--flight">
+      <div class="transfer-form__field">
+        <label for="depart-time">
+          {Astro.currentLocale === "pt" ? "HORA DE PARTIDA DO VOO (OPCIONAL)" : "FLIGHT DEPARTURE TIME (OPTIONAL)"}
+        </label>
+        <input type="time" id="depart-time" name="depart-time" />
+      </div>
+
+      <div class="transfer-form__field">
+        <label for="arrive-time">
+          {Astro.currentLocale === "pt" ? "HORA DE CHEGADA DO VOO (OPCIONAL)" : "FLIGHT ARRIVAL TIME (OPTIONAL)"}
+        </label>
+        <input type="time" id="arrive-time" name="arrive-time" />
+      </div>
+
+      <div class="transfer-form__field">
+        <label for="flight-number">
+          {Astro.currentLocale === "pt" ? "NÚMERO DO VOO (OPCIONAL)" : "FLIGHT NUMBER (OPTIONAL)"}
+        </label>
+        <input
+          type="text"
+          id="flight-number"
+          name="flight-number"
+          placeholder={Astro.currentLocale === "pt" ? "Ex. BA 117" : "Eg. BA 117"}
+        />
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>{Astro.currentLocale === "pt" ? "Os seus dados" : "Your details"}</legend>
+
+    <div class="transfer-form__grid transfer-form__grid--details">
+      <div class="transfer-form__field">
+        <label for="name">{Astro.currentLocale === "pt" ? "NOME COMPLETO *" : "FULL NAME *"}</label>
+        <input
+          type="text"
+          id="name"
+          name="name"
+          placeholder={Astro.currentLocale === "pt" ? "Ex. José Silva" : "Eg. John Smith"}
+          required
+        />
+      </div>
+
+      <div class="transfer-form__field">
+        <label for="email">E-MAIL *</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          placeholder={Astro.currentLocale === "pt" ? "Ex. jose@exemplo.com" : "Eg. john@example.com"}
+          required
+        />
+      </div>
+
+      <div class="transfer-form__field form-phone-field">
+        <label for="phone">{Astro.currentLocale === "pt" ? "TELEFONE / WHATSAPP *" : "PHONE / WHATSAPP *"}</label>
+        <input type="tel" id="phone" name="phone" required />
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="transfer-form__other-details">
+    <legend>{Astro.currentLocale === "pt" ? "Outros detalhes" : "Other details"}</legend>
+
+    <div class="transfer-form__field">
+      <label for="notes">
+        {Astro.currentLocale === "pt"
+          ? "INFORMAÇÕES ADICIONAIS / PEDIDOS ESPECIAIS"
+          : "ADDITIONAL INFORMATION / SPECIAL REQUESTS"}
+      </label>
+      <textarea
+        id="notes"
+        name="notes"
+        placeholder={
+          Astro.currentLocale === "pt"
+            ? "Precisa de cadeiras para criança (ISOFIX), uma paragem intermédia ou transporte de animais numa caixa de transporte?"
+            : "Do you need child seats (ISOFIX), an intermediate stop or pet transport in a carrier?"
+        }
+      ></textarea>
+    </div>
+  </fieldset>
+
+  <div class="transfer-form__summary">
+    <div class="transfer-form__fare">
+      <span id="price-label">{Astro.currentLocale === "pt" ? "Preço estimado:" : "Estimated Fare:"}</span>
+      <output id="price">--</output>
+      <small id="price-note" hidden></small>
+    </div>
+
+    <button class="cmp-main-btn" type="submit">
+      {Astro.currentLocale === "pt" ? "SOLICITAR RESERVA DE TRANSFER" : "REQUEST A TRANSFER BOOKING"}
+    </button>
+
+    <a class="whatsapp-button" href="https://wa.me/351966831360" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 17 17">
+        <path
+          d="M3.33333 10H10V8.33333H3.33333V10ZM3.33333 7.5H13.3333V5.83333H3.33333V7.5ZM3.33333 5H13.3333V3.33333H3.33333V5ZM0 16.6667V1.66667C0 1.20833 0.163194 0.815972 0.489583 0.489583C0.815972 0.163194 1.20833 0 1.66667 0H15C15.4583 0 15.8507 0.163194 16.1771 0.489583C16.5035 0.815972 16.6667 1.20833 16.6667 1.66667V11.6667C16.6667 12.125 16.5035 12.5174 16.1771 12.8438C15.8507 13.1701 15.4583 13.3333 15 13.3333H3.33333L0 16.6667ZM2.625 11.6667H15V1.66667H1.66667V12.6042L2.625 11.6667ZM1.66667 11.6667V1.66667V11.6667Z"
+          fill="#25D366"
+        ></path>
+      </svg>
+      {Astro.currentLocale === "pt" ? "WHATSAPP DIRETO" : "DIRECT WHATSAPP"}
+    </a>
   </div>
-
-  <div>
-    <label for="pickup">
-      {Astro.currentLocale === "pt" ? "LOCAL DE RECOLHA (ORIGEM) *" : "PICKUP LOCATION (ORIGIN) *"}
-    </label>
-    <input
-      type="text"
-      id="pickup"
-      name="pickup"
-      placeholder={
-        Astro.currentLocale === "pt" ? "Comece a escrever o local de recolha..." : "Start typing a pickup location..."
-      }
-      autocomplete="off"
-      required
-    />
-    <ul id="pickup-suggestions" class="form-maps-dropdown"></ul>
-  </div>
-
-  <button
-    type="button"
-    id="swap-locations"
-    class="location-swap-button"
-    aria-label={
-      Astro.currentLocale === "pt" ? "Trocar os locais de recolha e destino" : "Swap pickup and drop-off locations"
-    }
-    title={Astro.currentLocale === "pt" ? "Trocar origem e destino" : "Swap origin and destination"}
-  >
-    <svg
-      viewBox="0 0 24 24"
-      width="26"
-      height="26"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M7 7h14l-4-4" />
-      <path d="M21 7l-4 4" />
-      <path d="M17 17H3l4 4" />
-      <path d="M3 17l4-4" />
-    </svg>
-  </button>
-
-  <div>
-    <label for="dropoff">{Astro.currentLocale === "pt" ? "LOCAL DE DESTINO *" : "DROP-OFF LOCATION *"}</label>
-    <input
-      type="text"
-      id="dropoff"
-      name="dropoff"
-      placeholder={
-        Astro.currentLocale === "pt" ? "Comece a escrever o local de destino..." : "Start typing a drop-off location..."
-      }
-      autocomplete="off"
-      required
-    />
-    <ul id="dropoff-suggestions" class="form-maps-dropdown"></ul>
-  </div>
-
-  <div>
-    <label for="date">{Astro.currentLocale === "pt" ? "DATA *" : "DATE *"}</label>
-    <input type="date" id="date" name="date" required />
-  </div>
-
-  <div>
-    <label for="time">{Astro.currentLocale === "pt" ? "HORA *" : "TIME *"}</label>
-    <input type="time" id="time" name="time" required />
-  </div>
-
-  <div>
-    <label for="passengers">{Astro.currentLocale === "pt" ? "PASSAGEIROS *" : "PASSENGERS *"}</label>
-    <select id="passengers" name="passengers" required>
-      <option value="" selected disabled>
-        {Astro.currentLocale === "pt" ? "Selecione o número de passageiros" : "Select passengers"}
-      </option>
-      <option value="1">1</option>
-      <option value="2">2</option>
-      <option value="3">3</option>
-      <option value="4">4</option>
-    </select>
-  </div>
-
-  <div>
-    <label for="bags">{Astro.currentLocale === "pt" ? "BAGAGEM *" : "LUGGAGE *"}</label>
-    <select id="bags" name="bags" required>
-      <option value="" selected disabled>
-        {Astro.currentLocale === "pt" ? "Selecione a bagagem" : "Select luggage"}
-      </option>
-      <option value="0">{Astro.currentLocale === "pt" ? "Sem bagagem" : "No luggage"}</option>
-      <option value="1">1</option>
-      <option value="2">2</option>
-      <option value="3">3</option>
-      <option value="4">4</option>
-    </select>
-  </div>
-
-  <div>
-    <label for="depart-time">
-      {Astro.currentLocale === "pt" ? "HORA DE PARTIDA DO VOO (OPCIONAL)" : "FLIGHT DEPARTURE TIME (OPTIONAL)"}
-    </label>
-    <input type="time" id="depart-time" name="depart-time" />
-  </div>
-
-  <div>
-    <label for="arrive-time">
-      {Astro.currentLocale === "pt" ? "HORA DE CHEGADA DO VOO (OPCIONAL)" : "FLIGHT ARRIVAL TIME (OPTIONAL)"}
-    </label>
-    <input type="time" id="arrive-time" name="arrive-time" />
-  </div>
-
-  <div>
-    <label for="flight-number">
-      {Astro.currentLocale === "pt" ? "NÚMERO DO VOO (OPCIONAL)" : "FLIGHT NUMBER (OPTIONAL)"}
-    </label>
-    <input
-      type="text"
-      id="flight-number"
-      name="flight-number"
-      placeholder={Astro.currentLocale === "pt" ? "Ex. BA 117" : "Eg. BA 117"}
-    />
-  </div>
-
-  <div>
-    <label for="notes">
-      {Astro.currentLocale === "pt"
-        ? "INFORMAÇÕES ADICIONAIS / PEDIDOS ESPECIAIS"
-        : "ADDITIONAL INFORMATION / SPECIAL REQUESTS"}
-    </label>
-    <textarea
-      id="notes"
-      name="notes"
-      placeholder={
-        Astro.currentLocale === "pt"
-          ? "Precisa de cadeirinhas para crianças (ISOFIX), uma paragem intermédia ou transporte de animais numa transportadora?"
-          : "Do you need child seats (ISOFIX), an intermediate stop or pet transport in a carrier?"
-      }
-    ></textarea>
-  </div>
-
-  <div>
-    <span>{Astro.currentLocale === "pt" ? "Preço estimado:" : "Estimated Fare:"}</span>
-    <output id="price">--</output>
-  </div>
-
-  <button class="cmp-main-btn" type="submit">
-    {Astro.currentLocale === "pt" ? "SOLICITAR RESERVA DE TRANSFER" : "REQUEST A TRANSFER BOOKING"}
-  </button>
-
-  <a
-    class="whatsapp-button"
-    href="https://wa.me/351966831360"
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label={Astro.currentLocale === "pt" ? "Contacte-nos pelo WhatsApp" : "Contact us on WhatsApp"}
-  >
-    <svg viewBox="0 0 17 17">
-      <path
-        d="M3.33333 10H10V8.33333H3.33333V10ZM3.33333 7.5H13.3333V5.83333H3.33333V7.5ZM3.33333 5H13.3333V3.33333H3.33333V5ZM0 16.6667V1.66667C0 1.20833 0.163194 0.815972 0.489583 0.489583C0.815972 0.163194 1.20833 0 1.66667 0H15C15.4583 0 15.8507 0.163194 16.1771 0.489583C16.5035 0.815972 16.6667 1.20833 16.6667 1.66667V11.6667C16.6667 12.125 16.5035 12.5174 16.1771 12.8438C15.8507 13.1701 15.4583 13.3333 15 13.3333H3.33333L0 16.6667ZM2.625 11.6667H15V1.66667H1.66667V12.6042L2.625 11.6667ZM1.66667 11.6667V1.66667V11.6667Z"
-        fill="#25D366"
-      />
-    </svg>
-    {Astro.currentLocale === "pt" ? "WHATSAPP DIRETO" : "DIRECT WHATSAPP"}
-  </a>
 </form>
 
 <style>
   .transfer-form {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-    row-gap: 2rem;
+    gap: 2.5rem;
     margin-top: 2.5rem;
-    /* overflow: clip; */
+    container-type: inline-size;
 
     @media (width > 47.5rem) {
-      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      margin-top: 3rem;
     }
 
     label,
     span,
-    .popular-routes-label {
+    legend {
       font-family: var(--ff-jakarta);
       font-size: var(--fs-11);
       font-weight: var(--fw-semibold);
@@ -318,6 +305,8 @@ const { layout } = Astro.props;
 
     input,
     select {
+      width: 100%;
+      block-size: 2.625rem;
       font-size: var(--fs-16);
       background: #31333506;
       padding: 0.5rem 1rem;
@@ -328,6 +317,10 @@ const { layout } = Astro.props;
       @media (width > 47.5rem) {
         font-size: var(--fs-15);
       }
+
+      &:focus-visible {
+        outline: 2px solid var(--clr-black-10);
+      }
     }
 
     input {
@@ -337,19 +330,203 @@ const { layout } = Astro.props;
       line-height: var(--lh-145);
       letter-spacing: var(--ls-pos-1);
       text-transform: capitalize;
+
+      &[type="date"],
+      &[type="time"] {
+        text-transform: none;
+      }
+    }
+
+    input[type="email"] {
+      text-transform: none;
     }
 
     textarea {
+      width: 100%;
       font-family: var(--ff-jakarta);
       font-size: var(--fs-16);
-      font-weight: var(--fw-semibold);
+      font-weight: var(--fw-medium);
+      color: var(--clr-black-10);
       min-height: 6rem;
       padding: 1rem;
+      background: #31333506;
+      border: none;
       border-radius: 4px;
-      outline: none;
+      outline: 1px solid rgba(0, 0, 0, 0.15);
 
       @media (width > 47.5rem) {
         font-size: var(--fs-15);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--clr-black-10);
+      }
+    }
+
+    fieldset {
+      min-inline-size: 0;
+      border: none;
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    legend {
+      color: var(--clr-brown-10);
+      padding-right: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .transfer-form__field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .transfer-form__grid {
+      display: grid;
+      align-items: end;
+      gap: 1.5rem;
+    }
+
+    .transfer-form__grid--details {
+      @container (width > 36rem) {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      @container (width > 56rem) {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .form-phone-field {
+        @container (width > 36rem) {
+          grid-column: 1 / -1;
+        }
+
+        @container (width > 56rem) {
+          grid-column: auto;
+        }
+      }
+    }
+
+    .transfer-form__grid--trip {
+      @container (width > 26rem) {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      @container (width > 56rem) {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .transfer-form__grid--flight {
+      @container (width > 26rem) {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      @container (width > 56rem) {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      > div:last-child {
+        @container (width > 26rem) {
+          grid-column: 1 / -1;
+        }
+
+        @container (width > 56rem) {
+          grid-column: auto;
+        }
+      }
+    }
+
+    .transfer-form__locations {
+      display: grid;
+      gap: 0.75rem;
+
+      @container (width > 36rem) {
+        grid-template-columns: 1fr auto 1fr;
+        column-gap: 1rem;
+      }
+
+      input {
+        text-transform: none;
+      }
+    }
+
+    .location-swap-button {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      justify-self: end;
+      height: 2.75rem;
+      margin-block: -0.75rem;
+      padding-inline: 0.25rem;
+      color: var(--clr-black-10);
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+
+      @container (width > 36rem) {
+        align-self: start;
+        justify-self: center;
+        height: 2.625rem;
+        margin-block: 1.75rem 0;
+      }
+
+      svg {
+        flex-shrink: 0;
+        width: 1.5rem;
+        height: 1.5rem;
+        rotate: 90deg;
+        transition: opacity 0.2s ease-in-out;
+
+        @container (width > 36rem) {
+          rotate: none;
+        }
+      }
+
+      span {
+        text-align: left;
+        transition: opacity 0.2s ease-in-out;
+
+        @container (width > 36rem) {
+          width: min-content;
+        }
+      }
+
+      &:hover {
+        svg,
+        span {
+          opacity: 0.5;
+        }
+      }
+
+      &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+    }
+
+    .transfer-form__address-slot {
+      &:has(textarea) {
+        margin-top: 1.75rem;
+      }
+
+      textarea {
+        @container (width <= 36rem) {
+          min-height: 9.5rem;
+        }
+      }
+    }
+
+    .transfer-form__routes {
+      margin-top: 1.75rem;
+
+      > p {
+        font-size: var(--fs-14);
+        color: var(--clr-black-30);
+        line-height: var(--lh-155);
+        margin-bottom: 0.75rem;
       }
     }
 
@@ -384,11 +561,26 @@ const { layout } = Astro.props;
         font-size: var(--fs-14);
         margin-left: 1rem;
         list-style: circle;
+      }
+
+      button {
+        width: 100%;
+        font: inherit;
+        color: inherit;
+        text-align: left;
+        background: none;
+        border: none;
+        padding: 0;
         cursor: pointer;
         transition: opacity 0.2s ease-in-out;
 
         &:hover {
           opacity: 0.5;
+        }
+
+        &:focus-visible {
+          outline: 2px solid var(--clr-black-10);
+          outline-offset: 3px;
         }
       }
 
@@ -408,134 +600,69 @@ const { layout } = Astro.props;
       }
     }
 
-    .popular-routes-box {
-      padding: 0.5em;
-      border-radius: 4px;
-
-      .popular-route-button.is-selected {
-        border-color: var(--clr-brown-10);
-        box-shadow: inset 0 0 0 1px var(--clr-brown-10);
-
-        span {
-          font-size: 0.75rem;
-        }
-      }
-
-      ul {
-        display: flex;
-        gap: 0.5rem;
-        flex-wrap: wrap;
-
-        button {
-          display: flex;
-          gap: 0.25rem;
-
-          padding: 0.5em;
-          border: 1px solid rgba(0, 0, 0, 0.075);
-          border-radius: 8px;
-          box-shadow: var(--box-shadow-25);
-          cursor: pointer;
-          transition:
-            transform 0.2s ease-in-out,
-            box-shadow 0.2s ease-in-out,
-            opacity 0.2s ease-in-out;
-
-          &:hover {
-            transform: translateY(-1px);
-            box-shadow:
-              inset 0 1px 2px #ffffffa0,
-              0 4px 10px #00000018;
-            opacity: 0.75;
-          }
-
-          span {
-            font-size: 0.625rem;
-            transition: font-size 0.2s ease-in-out;
-          }
-        }
-      }
-    }
-
-    .location-swap-button {
-      position: relative;
-      max-width: fit-content;
-      max-height: 0.1rem;
-      left: 50%;
-      border: none;
-      padding: 0 !important;
-      border-radius: 8px;
-      background: transparent;
-      transform: translateX(-50%) rotate(90deg);
-
-      @media (width > 47.5rem) {
-        grid-column: 1 / 3;
-      }
-
-      svg {
-        transition: opacity 0.2s ease-in-out;
-      }
-
-      &:hover svg {
-        opacity: 0.5;
-      }
-
-      &:focus-visible {
-        outline: 2px solid currentColor;
-        outline-offset: 3px;
-      }
-    }
-
-    > div {
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-    }
-
-    > div:nth-of-type(6) select,
-    > div:nth-of-type(7) select {
-      cursor: pointer;
-      font-weight: var(--fw-semibold);
-    }
-
-    > div:nth-of-type(15) {
-      font-size: var(--fs-40);
-      font-family: var(--ff-news);
-      letter-spacing: var(--ls-neg-1);
-    }
-
     .form-phone-field {
       font-size: var(--fs-13);
       font-family: var(--ff-jakarta);
       font-weight: var(--fw-semibold);
     }
 
+    .transfer-form__summary {
+      display: grid;
+      align-items: end;
+      gap: 1.25rem;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
+
+      @container (width > 36rem) {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      @container (width > 56rem) {
+        grid-template-columns: 1fr 18rem 18rem;
+      }
+    }
+
+    .transfer-form__fare {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-family: var(--ff-news);
+      font-size: var(--fs-40);
+      letter-spacing: var(--ls-neg-1);
+      line-height: var(--lh-100);
+
+      @container (width > 36rem) {
+        grid-column: 1 / -1;
+      }
+
+      @container (width > 56rem) {
+        grid-column: auto;
+        font-size: var(--fs-56);
+      }
+
+      small {
+        font-family: var(--ff-jakarta);
+        font-size: var(--fs-12);
+        color: var(--clr-black-40);
+        line-height: var(--lh-145);
+        letter-spacing: var(--ls-0);
+      }
+    }
+
     .cmp-main-btn {
       width: 100%;
-      max-width: 23rem;
       padding-block: 1.25rem;
-      margin-top: -1rem;
-      place-self: center;
-
-      @media (width > 62.5rem) {
-        place-self: end;
-        padding-block: 0.625rem;
-        max-width: 20rem;
-      }
     }
 
     .whatsapp-button {
       display: inline-block;
       width: 100%;
-      max-width: 23rem;
       font-size: var(--fs-13);
       font-weight: var(--fw-semibold);
       background-color: #edeeef;
-      margin-inline: auto;
-      margin-bottom: 1rem;
       padding-block: 1.25rem;
       border-radius: 8px;
       text-align: center;
-      align-self: center;
       text-transform: uppercase;
       box-shadow:
         inset 0 1px 2px #ffffff3c,
@@ -569,247 +696,126 @@ const { layout } = Astro.props;
     }
   }
 
-  .transfer-form--full {
-    @media (width > 47.5rem) {
-      gap: 2rem;
-      margin-top: 3rem;
+  .transfer-form__airports {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
 
-      > div:nth-of-type(1) {
-        grid-column: 1 / -1;
+    button {
+      padding: 0.75em 0.5em;
+      font-family: var(--ff-jakarta);
+      font-size: var(--fs-11);
+      font-weight: var(--fw-semibold);
+      color: var(--clr-black-10);
+      line-height: var(--lh-145);
+      letter-spacing: var(--ls-pos-1);
+      text-transform: uppercase;
+      background-color: #fff;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+      border-radius: 8px;
+      box-shadow: var(--box-shadow-25);
+      cursor: pointer;
+      transition:
+        background-color 0.2s ease-in-out,
+        box-shadow 0.2s ease-in-out;
+
+      @container (width <= 36rem) {
+        min-height: 2.875rem;
       }
 
-      > div:nth-of-type(2) {
-        grid-column: 1 / 2;
-      }
-
-      > div:nth-of-type(3) {
-        grid-column: 2 / 3;
-      }
-
-      > div:nth-of-type(4) {
-        grid-column: 1 / 3;
-
-        span {
-          font-size: var(--fs-11);
+      &:hover {
+        @media (hover: hover) {
+          box-shadow:
+            inset 0 1px 2px #ffffffa0,
+            0 4px 10px #00000018;
         }
       }
 
-      > div:nth-of-type(5) {
-        grid-column: 1 / 3;
+      &[aria-expanded="true"] {
+        color: var(--clr-white-10);
+        background-color: var(--clr-black-10);
+        border-color: var(--clr-black-10);
+        box-shadow: none;
       }
 
-      > div:nth-of-type(6) {
-        grid-column: 1 / 3;
-      }
-
-      > div:nth-of-type(7) {
-        grid-column: 1 / 2;
-      }
-
-      > div:nth-of-type(8) {
-        grid-column: 2 / 3;
-      }
-
-      > div:nth-of-type(9) {
-        grid-column: 1 / 2;
-      }
-
-      > div:nth-of-type(10) {
-        grid-column: 2 / 3;
-      }
-
-      > div:nth-of-type(11) {
-        grid-column: 1 / 2;
-      }
-
-      > div:nth-of-type(12) {
-        grid-column: 2 / 3;
-      }
-
-      > div:nth-of-type(13) {
-        grid-column: 1 / 2;
-      }
-
-      > div:nth-of-type(14) {
-        grid-column: 1 / -1;
-      }
-
-      > div:nth-of-type(15) {
-        grid-column: 1 / 2;
-        font-size: var(--fs-56);
-      }
-
-      .cmp-main-btn {
-        grid-column: 1 / 2;
-        min-width: unset;
-        align-self: center;
-        padding-block: 1.25rem;
-      }
-
-      .whatsapp-button {
-        grid-column: 2 / 3;
-        padding-block: 1.25rem;
-      }
-    }
-
-    @media (width > 68.75rem) {
-      grid-template-columns: repeat(4, 1fr);
-
-      > div:nth-of-type(1) {
-        grid-column: 1 / 3;
-        grid-row: 1 / 2;
-        max-width: 68%;
-      }
-
-      > div:nth-of-type(2) {
-        grid-column: 2 / 4;
-        grid-row: 1 / 2;
-        margin-left: 6rem;
-        max-width: 80%;
-      }
-
-      > div:nth-of-type(3) {
-        grid-column: 4 / 5;
-        grid-row: 1 / 2;
-      }
-
-      > div:nth-of-type(4) {
-        grid-column: 3 / 5;
-        grid-row: 2 / 4;
-      }
-
-      > div:nth-of-type(5) {
-        grid-column: 1 / 3;
-        grid-row: 2 / 3;
-      }
-
-      > div:nth-of-type(6) {
-        grid-column: 1 / 3;
-        grid-row: 3 / 4;
-      }
-
-      > div:nth-of-type(7) {
-        grid-column: 1 / 2;
-      }
-
-      > div:nth-of-type(8) {
-        grid-column: 2 / 3;
-      }
-
-      > div:nth-of-type(9) {
-        grid-column: 3 / 4;
-      }
-
-      > div:nth-of-type(10) {
-        grid-column: 4 / 5;
-      }
-
-      > div:nth-of-type(11) {
-        grid-column: 1 / 2;
-      }
-
-      > div:nth-of-type(12) {
-        grid-column: 2 / 3;
-      }
-
-      > div:nth-of-type(13) {
-        grid-column: 3 / 5;
-      }
-
-      > div:nth-of-type(14) {
-        grid-column: 1 / -1;
-      }
-
-      > div:nth-of-type(15) {
-        grid-column: 1 / 2;
-      }
-
-      .location-swap-button {
-        grid-column: 1 / 3;
-        grid-row: 3 / 4;
-        bottom: 1rem;
-      }
-
-      .cmp-main-btn {
-        grid-column: 2 / 4;
-      }
-
-      .whatsapp-button {
-        grid-column: 4 / 5;
+      &:focus-visible {
+        outline: 2px solid var(--clr-black-10);
+        outline-offset: 3px;
       }
     }
   }
 
-  .transfer-form--compact {
-    @media (width > 47.5rem) {
-      > div:nth-of-type(1) {
-        grid-column: 1 / 2;
+  .popular-routes {
+    display: none;
+
+    &.is-open {
+      display: block;
+    }
+
+    ul {
+      padding-top: 0.75rem;
+      columns: 9rem;
+      column-gap: 0.5rem;
+
+      @container (width > 56rem) {
+        columns: 5;
       }
 
-      > div:nth-of-type(2) {
-        grid-column: 2 / 3;
+      li {
+        break-inside: avoid;
+        margin-bottom: 0.5rem;
       }
+    }
+  }
 
-      > div:nth-of-type(3) {
-        grid-column: 1 / 2;
+  .popular-route-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem;
+    width: 100%;
+    padding: 0.5em;
+    text-align: left;
+    background-color: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: 8px;
+    box-shadow: var(--box-shadow-25);
+    cursor: pointer;
+    transition:
+      transform 0.2s ease-in-out,
+      box-shadow 0.2s ease-in-out,
+      opacity 0.2s ease-in-out;
+
+    @container (width <= 36rem) {
+      min-height: 2.875rem;
+      padding: 0.375rem 0.625rem;
+    }
+
+    &:hover {
+      @media (hover: hover) {
+        transform: translateY(-1px);
+        box-shadow:
+          inset 0 1px 2px #ffffffa0,
+          0 4px 10px #00000018;
+        opacity: 0.75;
       }
+    }
 
-      > div:nth-of-type(4) {
-        grid-column: 1 / 3;
+    &.is-selected {
+      border-color: var(--clr-black-10);
+      background-color: var(--clr-black-10);
+      box-shadow: none;
+
+      span {
+        color: var(--clr-white-10);
       }
+    }
 
-      > div:nth-of-type(5) {
-        grid-column: 1 / 3;
-      }
+    span {
+      font-size: 0.625rem;
 
-      > div:nth-of-type(6) {
-        grid-column: 1 / 3;
-      }
-
-      > div:nth-of-type(7) {
-        grid-column: 1 / 2;
-      }
-
-      > div:nth-of-type(8) {
-        position: relative;
-        grid-column: 2 / 3;
-      }
-
-      > div:nth-of-type(9) {
-        grid-column: 1 / 2;
-      }
-
-      > div:nth-of-type(10) {
-        grid-column: 2 / 3;
-      }
-
-      > div:nth-of-type(11) {
-        grid-column: 1 / 2;
-      }
-
-      > div:nth-of-type(12) {
-        grid-column: 2 / 3;
-      }
-
-      > div:nth-of-type(13) {
-        grid-column: 1 / 2;
-      }
-
-      > div:nth-of-type(14) {
-        grid-column: 1 / 3;
-      }
-
-      > div:nth-of-type(15) {
-        grid-column: 1 / 2;
-      }
-
-      > .cmp-main-btn {
-        grid-column: 1 / 2;
-        padding-block: 1.25rem;
-      }
-
-      > a {
-        grid-column: 2 / 3;
+      @container (width <= 36rem) {
+        font-size: var(--fs-11);
       }
     }
   }
