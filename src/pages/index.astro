@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import BaseLayout from "@layouts/BaseLayout.astro";
-import rentalPhoto from "@assets/images/apart-two.webp";
+import rentalPhoto from "@assets/images/apart-nine.jpg";
 import TransferForm from "@components/other/TransferForm.astro";
 import HeroSlider from "@components/other/HeroSlider.astro";
 
@@ -427,7 +427,8 @@ const pageDescription =
         <div class="rental-image">
           <Image
             src={rentalPhoto}
-            alt="Photo of the lounge of the rental apartment"
+            sizes="(width > 62.5rem) 47vw, 100vw"
+            alt="Living room with sofas and a sliding door out to the sea-view terrace"
             format="webp"
             layout="constrained"
           />
@@ -981,10 +982,19 @@ const pageDescription =
     .rental-image {
       img {
         width: 100%;
-        aspect-ratio: 2.2 / 1;
+        aspect-ratio: 4 / 3;
+        object-position: 50% 45%;
         border-radius: 8px;
 
+        @media (width > 47.5rem) {
+          aspect-ratio: 3 / 2;
+        }
+
         @media (width > 62.5rem) {
+          aspect-ratio: 1.25 / 1;
+        }
+
+        @media (width > 75rem) {
           aspect-ratio: 1.5 / 1;
         }
       }

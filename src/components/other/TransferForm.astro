@@ -67,8 +67,8 @@ import { routeAirports } from "@data/fixedRoutes.js";
     <div class="transfer-form__routes">
       <p>
         {Astro.currentLocale === "pt"
-          ? "Escreva qualquer morada nos campos acima ou escolha um aeroporto abaixo para ver os preços fixos de e para a sua localidade."
-          : "Type any address in the boxes above, or choose an airport below to see fixed prices to and from your town."}
+          ? "Escreva qualquer morada nos campos acima ou escolha um aeroporto abaixo para ver a nossa lista de preços fixos."
+          : "Type any address in the boxes above, or choose an airport below to see our list of fixed prices."}
       </p>
 
       <div
@@ -333,7 +333,14 @@ import { routeAirports } from "@data/fixedRoutes.js";
 
       &[type="date"],
       &[type="time"] {
+        display: block;
+        min-width: 0;
         text-transform: none;
+        appearance: none;
+
+        &::-webkit-date-and-time-value {
+          text-align: left;
+        }
       }
     }
 
